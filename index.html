@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HṚDAYA AI (हृदय) | Login &amp; Sign Up</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23121316'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23f5f1e1' font-family='sans-serif' font-size='28' font-weight='700'%3E%E0%A4%B9%E0%A5%83%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+  <div class="auth-ambient" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <main id="auth">
+    <!-- Left 3D Brand Showcase -->
+    <section class="ahero">
+      <div class="logo-3d-stage tilt-3d" data-tilt-max="10">
+        <div class="logo-3d-ring"></div>
+        <div class="logo-3d-ring ring-2"></div>
+        <div class="logo-3d-core">
+          <span class="logo-glyph">हृदय</span>
+          <span class="logo-sub">HṚDAYA AI</span>
+        </div>
+      </div>
+
+      <div class="brand-badge">HṚDAYA AI · हृदय</div>
+      <h1>Your Learning.<br>Your Growth.<br><span class="grad-txt">Your AI Companion.</span></h1>
+      <p class="sub">An intelligent 3D student workspace built for deep focus, smart planning, interactive notes, and career readiness.</p>
+
+      <div class="hero-cards">
+        <div class="mini-3d tilt-3d" data-tilt-max="6">
+          <span class="mini-ic gz-squircle" data-gz-icon="assistant"></span>
+          <div><b>AI Study Tutor</b><small>Step-by-step concepts, code debugging &amp; PDF exports</small></div>
+        </div>
+        <div class="mini-3d tilt-3d" data-tilt-max="6">
+          <span class="mini-ic gz-squircle" data-gz-icon="planner"></span>
+          <div><b>Calendar &amp; AI Timetable</b><small>Google Calendar-style planner with auto-scheduling</small></div>
+        </div>
+        <div class="mini-3d tilt-3d" data-tilt-max="6">
+          <span class="mini-ic gz-squircle" data-gz-icon="notes"></span>
+          <div><b>Smart Notes &amp; 3D Flashcards</b><small>Auto-save, AI summaries, revision packs &amp; focus timer</small></div>
+        </div>
+      </div>
+
+      <div class="dev-credit">Developed by <b>Harthik</b></div>
+    </section>
+
+    <!-- Right 3D Flip Card (Login <-> Registration) -->
+    <section class="flip-stage">
+      <div class="flip-card" id="flip-card">
+        <!-- FRONT: LOGIN -->
+        <div class="card face face-front">
+          <div class="face-head">
+            <div>
+              <h2>Welcome back</h2>
+              <p class="sub-sm">Sign in to continue to your HṚDAYA AI workspace</p>
+            </div>
+            <span class="pill-3d">Student Portal</span>
+          </div>
+
+          <form id="login-form" autocomplete="off" novalidate>
+            <div class="field-3d">
+              <label for="login-email">Email Address</label>
+              <input id="login-email" type="email" autocomplete="off" placeholder="you@example.com" required>
+            </div>
+            <div class="field-3d">
+              <label for="login-pass">Password</label>
+              <div class="pw-wrap">
+                <input id="login-pass" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                <button type="button" class="eye-btn" data-eye="#login-pass" aria-label="Toggle password visibility">👁</button>
+              </div>
+            </div>
+
+            <div class="auth-row">
+              <label class="chk-3d"><input type="checkbox" id="remember-me">Remember me</label>
+              <button type="button" class="link-btn" id="open-forgot">Forgot password?</button>
+            </div>
+
+            <p class="err" id="login-err" role="alert"></p>
+
+            <button type="submit" class="btn-3d primary-3d" id="login-btn">
+              <span class="spin" id="login-spin" hidden></span>
+              <span id="login-btn-txt">Log in</span>
+            </button>
+          </form>
+
+          <div class="divider">or continue with</div>
+          <div class="g-wrap">
+            <div id="g-btn-login"></div>
+            <p class="g-note" id="g-note-login"></p>
+          </div>
+
+          <div class="switch-row">
+            <span>New to HṚDAYA AI?</span>
+            <button type="button" class="link-btn strong" id="flip-to-signup">Create Account →</button>
+          </div>
+        </div>
+
+        <!-- BACK: REGISTRATION -->
+        <div class="card face face-back">
+          <div class="face-head">
+            <div>
+              <h2>Create your account</h2>
+              <p class="sub-sm">Join HṚDAYA AI and organize your academic journey</p>
+            </div>
+            <span class="pill-3d">Sign Up</span>
+          </div>
+
+          <form id="reg-form" autocomplete="off" novalidate>
+            <div class="field-3d">
+              <label for="reg-name">Full Name</label>
+              <input id="reg-name" autocomplete="off" placeholder="Enter your full name" required>
+            </div>
+            <div class="field-3d">
+              <label for="reg-email">Email Address</label>
+              <input id="reg-email" type="email" autocomplete="off" placeholder="you@example.com" required>
+            </div>
+            <div class="grid-2-auth">
+              <div class="field-3d">
+                <label for="reg-pass">Password</label>
+                <div class="pw-wrap">
+                  <input id="reg-pass" type="password" autocomplete="new-password" placeholder="8+ chars, letter &amp; digit" required>
+                  <button type="button" class="eye-btn" data-eye="#reg-pass" aria-label="Toggle password visibility">👁</button>
+                </div>
+              </div>
+              <div class="field-3d">
+                <label for="reg-confirm">Confirm Password</label>
+                <div class="pw-wrap">
+                  <input id="reg-confirm" type="password" autocomplete="new-password" placeholder="Re-enter password" required>
+                  <button type="button" class="eye-btn" data-eye="#reg-confirm" aria-label="Toggle password visibility">👁</button>
+                </div>
+              </div>
+            </div>
+
+            <p class="err" id="reg-err" role="alert"></p>
+
+            <button type="submit" class="btn-3d primary-3d" id="reg-btn">
+              <span class="spin" id="reg-spin" hidden></span>
+              <span id="reg-btn-txt">Create Account</span>
+            </button>
+          </form>
+
+          <div class="divider">or sign up with</div>
+          <div class="g-wrap">
+            <div id="g-btn-signup"></div>
+            <p class="g-note" id="g-note-signup"></p>
+          </div>
+
+          <div class="switch-row">
+            <span>Already have an account?</span>
+            <button type="button" class="link-btn strong" id="flip-to-login">← Login</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating 3D Forgot Password Modal -->
+  <div class="modal-bg-3d" id="forgot-modal" hidden>
+    <div class="modal-3d">
+      <div class="face-head" style="margin-bottom:10px">
+        <div>
+          <h2 style="margin:0">Reset your password</h2>
+          <p class="sub-sm">We will generate a 6-digit recovery code for your account</p>
+        </div>
+        <button type="button" class="close-3d" id="close-forgot" aria-label="Close">✕</button>
+      </div>
+
+      <div id="forgot-step-1">
+        <div class="field-3d">
+          <label for="fp-email">Registered Email Address</label>
+          <input id="fp-email" type="email" placeholder="you@example.com">
+        </div>
+        <p class="err" id="fp-err-1"></p>
+        <button type="button" class="btn-3d primary-3d" id="fp-send-btn">
+          <span class="spin" id="fp-spin-1" hidden></span>
+          <span>Send Reset Code</span>
+        </button>
+      </div>
+
+      <div id="forgot-step-2" hidden>
+        <div class="info-pill-3d" id="fp-info"></div>
+        <div class="field-3d">
+          <label for="fp-code">6-Digit Reset Code</label>
+          <input id="fp-code" placeholder="Enter 6-digit code" maxlength="10">
+        </div>
+        <div class="field-3d">
+          <label for="fp-new-pass">New Password</label>
+          <div class="pw-wrap">
+            <input id="fp-new-pass" type="password" placeholder="8+ characters with letter &amp; digit">
+            <button type="button" class="eye-btn" data-eye="#fp-new-pass" aria-label="Toggle password visibility">👁</button>
+          </div>
+        </div>
+        <p class="err" id="fp-err-2"></p>
+        <div style="display:flex;gap:10px">
+          <button type="button" class="btn-3d ghost-3d" id="fp-back-btn" style="flex:1">Back</button>
+          <button type="button" class="btn-3d primary-3d" id="fp-reset-btn" style="flex:2">
+            <span class="spin" id="fp-spin-2" hidden></span>
+            <span>Update Password</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="genz-icons.js"></script>
+  <script src="3d-engine.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>
