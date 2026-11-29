@@ -125,8 +125,7 @@ def create_app(config_override=None):
     return app
 
 
-if os.getenv("FLASK_SKIP_DEFAULT_APP") != "1":
-    app = create_app()
+app = None if os.getenv("FLASK_SKIP_DEFAULT_APP") == "1" else create_app()
 
 
 if __name__ == "__main__":
