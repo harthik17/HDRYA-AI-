@@ -2,7 +2,7 @@ import os
 
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 
 from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
@@ -44,6 +44,12 @@ def create_app(config_override=None):
         ).split(",")
         if x.strip()
     ]
+    for env_host in (os.getenv("VERCEL_URL"), os.getenv("VERCEL_PROJECT_PRODUCTION_URL")):
+        host = (env_host or "").strip().removeprefix("https://").removeprefix("http://")
+        if host:
+            origin = f"https://{host}"
+            if origin not in origins:
+                origins.append(origin)
     CORS(
         app,
         resources={r"/api/*": {"origins": origins}},

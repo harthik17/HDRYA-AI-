@@ -1,0 +1,16 @@
+.env
+**/.env
+*.local.env
+backend/venv/
+backend/.venv/
+backend/tests/
+backend/uploads/
+__pycache__/
+**/__pycache__/
+.pytest_cache/
+**/.pytest_cache/
+*.pyc
+*.pyo
+*.db
+*.sqlite
+*.sqlite3

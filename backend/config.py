@@ -2,9 +2,8 @@ import os
 from datetime import timedelta
 from dotenv import load_dotenv
 
-load_dotenv()
-
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 
 def _normalize_database_url(raw_url: str) -> str:
@@ -38,7 +37,12 @@ class Config:
         else {"pool_pre_ping": True, "pool_recycle": 300}
     )
     GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
-    UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", os.path.join(BASE_DIR, "uploads"))
+    _default_upload_folder = (
+        "/tmp/hrdaya_uploads"
+        if os.getenv("VERCEL")
+        else os.path.join(BASE_DIR, "uploads")
+    )
+    UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", _default_upload_folder)
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16 MB
     GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
     GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
