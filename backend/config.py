@@ -7,12 +7,28 @@ load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 
 def _normalize_database_url(raw_url: str) -> str:
-    """Normalize PostgreSQL URLs to use psycopg3 and require SSL for Supabase."""
+    """Normalize PostgreSQL URLs to use psycopg3, escape extra '@' in password, and require SSL for Supabase."""
     url = (raw_url or "").strip()
     if url.startswith("postgres://"):
         url = "postgresql+psycopg://" + url[len("postgres://") :]
     elif url.startswith("postgresql://"):
         url = "postgresql+psycopg://" + url[len("postgresql://") :]
+
+    if "://" in url:
+        scheme, rest = url.split("://", 1)
+        if "/" in rest:
+            authority, tail = rest.split("/", 1)
+            suffix = "/" + tail
+        else:
+            authority, suffix = rest, ""
+        if authority.count("@") > 1:
+            userinfo, hostport = authority.rsplit("@", 1)
+            if ":" in userinfo:
+                user, password = userinfo.split(":", 1)
+                password = password.replace("@", "%40")
+                userinfo = f"{user}:{password}"
+            authority = f"{userinfo}@{hostport}"
+            url = f"{scheme}://{authority}{suffix}"
 
     if url.startswith("postgresql+psycopg://") and "supabase.com" in url and "sslmode=" not in url:
         separator = "&" if "?" in url else "?"
@@ -24,17 +40,28 @@ class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-change-me")
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "dev-jwt-change-me")
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=12)
+    DATABASE_CONFIGURED = bool((os.getenv("DATABASE_URL") or "").strip())
     SQLALCHEMY_DATABASE_URI = _normalize_database_url(
-        os.getenv(
-            "DATABASE_URL",
-            "mysql+pymysql://root:password@localhost:3306/ai_student_buddy?charset=utf8mb4",
+        os.getenv("DATABASE_URL")
+        or (
+            "sqlite:////tmp/hrdaya_unconfigured.db"
+            if os.getenv("VERCEL")
+            else "mysql+pymysql://root:password@localhost:3306/ai_student_buddy?charset=utf8mb4"
         )
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = (
         {}
         if SQLALCHEMY_DATABASE_URI.startswith("sqlite")
-        else {"pool_pre_ping": True, "pool_recycle": 300}
+        else {
+            "pool_pre_ping": True,
+            "pool_recycle": 300,
+            **(
+                {"connect_args": {"connect_timeout": 10}}
+                if SQLALCHEMY_DATABASE_URI.startswith("postgresql")
+                else {}
+            ),
+        }
     )
     GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
     _default_upload_folder = (

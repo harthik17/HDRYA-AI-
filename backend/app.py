@@ -1,11 +1,17 @@
 import os
+import sys
+
+_BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
+if _BACKEND_DIR not in sys.path:
+    sys.path.insert(0, _BACKEND_DIR)
 
 from dotenv import load_dotenv
 
-load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+load_dotenv(os.path.join(_BACKEND_DIR, ".env"))
 
-from flask import Flask, jsonify, send_from_directory
+from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
+from werkzeug.exceptions import HTTPException
 
 from config import Config
 from extensions import db, jwt
@@ -31,7 +37,11 @@ def create_app(config_override=None):
         if uri.startswith("sqlite"):
             app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {}
 
-    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+    try:
+        os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+    except OSError:
+        app.config["UPLOAD_FOLDER"] = "/tmp/hrdaya_uploads"
+        os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
     db.init_app(app)
     jwt.init_app(app)
@@ -80,9 +90,37 @@ def create_app(config_override=None):
     def expired_token_response(_jwt_header, _jwt_payload):
         return jsonify(error="Session expired. Please log in again."), 401
 
+    def _init_db_schema():
+        with app.app_context():
+            db.create_all()
+            ensure_schema_columns(db)
+        app.config["DB_READY"] = True
+        app.config["DB_INIT_ERROR"] = None
+
     @app.get("/api/health")
     def health():
-        return jsonify(status="ok", service="HṚDAYA AI API")
+        db_configured = not (os.getenv("VERCEL") and not app.config.get("DATABASE_CONFIGURED"))
+        return jsonify(
+            status="ok",
+            service="HṚDAYA AI API",
+            db_configured=db_configured,
+            db_ready=bool(app.config.get("DB_READY")),
+            db_error=app.config.get("DB_INIT_ERROR"),
+        )
+
+    @app.before_request
+    def ensure_database_ready():
+        if not request.path.startswith("/api/") or request.path in ("/api/health", "/api/auth/config"):
+            return None
+        if os.getenv("VERCEL") and not app.config.get("DATABASE_CONFIGURED") and not app.config.get("TESTING"):
+            return jsonify(error="Database is not configured. Add DATABASE_URL in Vercel Environment Variables and redeploy."), 503
+        if not app.config.get("DB_READY"):
+            try:
+                _init_db_schema()
+            except Exception as exc:
+                app.config["DB_INIT_ERROR"] = str(exc)[:300]
+                return jsonify(error="Database connection failed: " + app.config["DB_INIT_ERROR"]), 503
+        return None
 
     frontend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
 
@@ -118,9 +156,28 @@ def create_app(config_override=None):
     def not_found(_):
         return jsonify(error="Endpoint not found"), 404
 
-    with app.app_context():
-        db.create_all()
-        ensure_schema_columns(db)
+    @app.errorhandler(Exception)
+    def handle_unexpected_error(exc):
+        if isinstance(exc, HTTPException):
+            return jsonify(error=exc.description or "Request failed"), exc.code
+        app.logger.exception("Unhandled error: %s", exc)
+        if request.path.startswith("/api/"):
+            return jsonify(error="Internal server error: " + str(exc)[:300]), 500
+        return jsonify(error="Internal server error"), 500
+
+    if app.config.get("TESTING"):
+        _init_db_schema()
+    else:
+        try:
+            if not (os.getenv("VERCEL") and not app.config.get("DATABASE_CONFIGURED")):
+                _init_db_schema()
+            else:
+                app.config["DB_READY"] = False
+                app.config["DB_INIT_ERROR"] = "DATABASE_URL is not set in Vercel Environment Variables."
+        except Exception as exc:
+            app.logger.exception("Database init failed: %s", exc)
+            app.config["DB_READY"] = False
+            app.config["DB_INIT_ERROR"] = str(exc)[:300]
 
     return app
 

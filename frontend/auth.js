@@ -6,6 +6,16 @@ function getStoredToken() {
   return sessionStorage.getItem("sb_token") || localStorage.getItem("sb_token");
 }
 
+async function readJsonSafe(res) {
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch (_err) {
+    const snippet = text.replace(/<[^>]+>/g, " ").trim().slice(0, 140);
+    throw new Error(snippet ? `Server error (${res.status}): ${snippet}` : `Server error (${res.status}).`);
+  }
+}
+
 document.documentElement.dataset.theme = "light";
 localStorage.setItem("sb_theme", "light");
 
@@ -81,7 +91,7 @@ $("#login-form").onsubmit = async e => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password })
     });
-    const data = await r.json();
+    const data = await readJsonSafe(r);
     if (!r.ok) throw new Error(data.error || "Login failed.");
     completeAuth(data, remember);
   } catch (err) {
@@ -130,7 +140,7 @@ $("#reg-form").onsubmit = async e => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, email, password })
     });
-    const data = await r.json();
+    const data = await readJsonSafe(r);
     if (!r.ok) throw new Error(data.error || "Registration failed.");
     completeAuth(data, true);
   } catch (err) {
@@ -171,7 +181,7 @@ $("#fp-send-btn").onclick = async () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email })
     });
-    const data = await r.json();
+    const data = await readJsonSafe(r);
     if (!r.ok) throw new Error(data.error || "Failed to generate reset code.");
     $("#fp-info").textContent = data.dev_reset_code
       ? `${data.message} Local reset code: ${data.dev_reset_code}`
@@ -198,7 +208,7 @@ $("#fp-reset-btn").onclick = async () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, code, new_password })
     });
-    const data = await r.json();
+    const data = await readJsonSafe(r);
     if (!r.ok) throw new Error(data.error || "Reset failed.");
     forgotModal.hidden = true;
     flipCard.classList.remove("is-flipped");
@@ -218,7 +228,7 @@ async function initGoogleSignIn() {
   const noteS = $("#g-note-signup");
   try {
     const r = await fetch(API + "/auth/config");
-    const cfg = await r.json();
+    const cfg = await readJsonSafe(r);
     if (!cfg.google_enabled || !cfg.google_client_id) {
       const msg = "Google Sign-In activates once GOOGLE_CLIENT_ID is set in backend/.env.";
       if (noteL) noteL.textContent = msg;
@@ -240,7 +250,7 @@ async function initGoogleSignIn() {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ credential: resp.credential })
             });
-            const data = await res.json();
+            const data = await readJsonSafe(res);
             if (!res.ok) throw new Error(data.error || "Google authentication failed.");
             completeAuth(data, $("#remember-me")?.checked);
           } catch (err) {
