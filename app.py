@@ -1,5 +1,9 @@
 import os
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
 
