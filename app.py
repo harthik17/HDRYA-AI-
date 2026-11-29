@@ -82,7 +82,9 @@ def create_app(config_override=None):
 
     @app.get("/")
     def serve_index():
-        return send_from_directory(frontend_dir, "index.html", max_age=0)
+        if os.path.isfile(os.path.join(frontend_dir, "index.html")):
+            return send_from_directory(frontend_dir, "index.html", max_age=0)
+        return jsonify(status="ok", service="HṚDAYA AI API")
 
     @app.get("/<path:filename>")
     def serve_frontend(filename):
