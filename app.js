@@ -1,8 +1,6 @@
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const API = (location.port === "5500" || location.port === "5501")
-  ? `${location.protocol}//${location.hostname}:${location.port === "5501" ? "5001" : "5000"}/api`
-  : `${location.origin}/api`;
+const API = window.getHrdayaApiBase();
 let token = sessionStorage.getItem("sb_token") || localStorage.getItem("sb_token");
 if (!token) window.location.href = "index.html";
 
