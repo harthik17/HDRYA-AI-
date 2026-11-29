@@ -24,6 +24,7 @@ def app(tmp_path):
             "UPLOAD_FOLDER": str(tmp_path / "uploads"),
             "GEMINI_API_KEY": "",
             "AI_API_KEY": "",
+            "GOOGLE_CLIENT_ID": "",
         }
     )
     with flask_app.app_context():

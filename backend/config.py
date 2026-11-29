@@ -71,7 +71,10 @@ class Config:
             ),
         }
     )
-    GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    GOOGLE_CLIENT_ID = (
+        os.getenv("GOOGLE_CLIENT_ID")
+        or "386706976805-prr9tcms4uiblv6ta6pj858i8ei7d2dd.apps.googleusercontent.com"
+    ).strip()
     _default_upload_folder = (
         "/tmp/hrdaya_uploads"
         if os.getenv("VERCEL")
