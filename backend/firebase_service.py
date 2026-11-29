@@ -9,6 +9,22 @@ from firebase_admin import credentials, firestore, storage
 _BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
+def _parse_service_account_json(raw_json: str) -> dict:
+    """Parse a Firebase service-account JSON string, tolerating trailing junk, quotes, or base64."""
+    s = raw_json.strip()
+    if len(s) >= 2 and ((s[0] == '"' and s[-1] == '"') or (s[0] == "'" and s[-1] == "'")):
+        s = s[1:-1].strip()
+    if "{" not in s:
+        s = base64.b64decode(s).decode("utf-8").strip()
+    idx = s.find("{")
+    if idx == -1:
+        raise ValueError("FIREBASE_SERVICE_ACCOUNT_JSON does not contain a JSON object.")
+    info, _ = json.JSONDecoder(strict=False).raw_decode(s[idx:])
+    if isinstance(info, dict) and isinstance(info.get("private_key"), str):
+        info["private_key"] = info["private_key"].replace("\\n", "\n")
+    return info
+
+
 def _load_credential_source(config=None):
     """Resolve Firebase Admin credentials from env vars or a local JSON file."""
     cfg = config or {}
@@ -19,9 +35,7 @@ def _load_credential_source(config=None):
         or ""
     ).strip()
     if raw_json:
-        if not raw_json.startswith("{"):
-            raw_json = base64.b64decode(raw_json).decode("utf-8")
-        return credentials.Certificate(json.loads(raw_json)), None
+        return credentials.Certificate(_parse_service_account_json(raw_json)), None
 
     project_id = (cfg.get("FIREBASE_PROJECT_ID") or os.getenv("FIREBASE_PROJECT_ID") or "").strip()
     client_email = (cfg.get("FIREBASE_CLIENT_EMAIL") or os.getenv("FIREBASE_CLIENT_EMAIL") or "").strip()
