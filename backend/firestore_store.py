@@ -414,10 +414,10 @@ class FirestoreSessionProxy:
     def get(self, model_cls, doc_id: Any):
         if doc_id is None:
             return None
-        try:
-            lookup_id = int(doc_id)
-        except (TypeError, ValueError):
+        s_id = str(doc_id).strip()
+        if not s_id:
             return None
+        lookup_id = int(s_id) if s_id.isdigit() else s_id
         st = self._state()
         key = (model_cls.__collection__, lookup_id)
         if key in st._identity:

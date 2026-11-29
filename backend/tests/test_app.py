@@ -325,6 +325,7 @@ def test_firebase_auth_token_exchange(client):
     me = client.get("/api/auth/me", headers=_auth_header(tok))
     assert me.status_code == 200
     assert me.get_json()["name"] == "Firebase Student"
+    assert client.get("/api/dashboard", headers=_auth_header(tok)).status_code == 200
 
 
 @pytest.mark.skipif(

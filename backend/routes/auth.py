@@ -188,6 +188,7 @@ def firebase_login():
     u = User.query.filter_by(firebase_uid=uid).first() or User.query.filter_by(email=email).first()
     if not u:
         u = User(
+            id=uid,
             name=name or "Student",
             email=email,
             firebase_uid=uid,

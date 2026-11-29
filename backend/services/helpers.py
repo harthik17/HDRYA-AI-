@@ -42,10 +42,10 @@ def current_user():
     ident = get_jwt_identity()
     if ident is None:
         return None
-    try:
-        return db.session.get(User, int(ident))
-    except (TypeError, ValueError):
-        return None
+    u = db.session.get(User, ident)
+    if u is None and isinstance(ident, str):
+        u = User.query.filter_by(firebase_uid=ident).first()
+    return u
 
 
 def fail(message, status=400):
