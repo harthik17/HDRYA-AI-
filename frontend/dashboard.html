@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HṚDAYA AI | Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23121316'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23f5f1e1' font-family='sans-serif' font-size='28' font-weight='700'%3E%E0%A4%B9%E0%A5%83%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div class="dash-ambient" aria-hidden="true">
+    <div class="d-orb d-orb-1"></div>
+    <div class="d-orb d-orb-2"></div>
+  </div>
+  <div class="app">
+    <aside id="sidebar">
+      <div class="rail-head">
+        <div class="brand-rail" title="HṚDAYA AI (हृदय) · Developed by Harthik">
+          <div class="logo-badge tilt-3d" data-tilt-max="12">हृदय</div>
+          <div class="brand-copy">
+            <div class="brand-name">HṚDAYA AI</div>
+            <div class="brand-tag">Study Buddy</div>
+          </div>
+        </div>
+        <button id="rail-toggle" class="rail-toggle" type="button" title="Collapse sidebar"
+          aria-label="Toggle sidebar" aria-expanded="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M12.5 5l-5 5 5 5" />
+          </svg>
+        </button>
+      </div>
+      <div class="rail-scroll">
+        <nav id="nav" aria-label="Primary modules"></nav>
+      </div>
+      <div class="rail-foot">
+        <button class="rail-out" id="out" type="button" title="Log out" aria-label="Log out">
+          <span class="nav-ic" data-gz-icon="logout"></span>
+          <span class="nav-lbl">Log out</span>
+          <span class="nav-tip">Log out</span>
+        </button>
+      </div>
+    </aside>
+
+    <main>
+      <div class="top">
+        <div class="top-left">
+          <h1 id="page-title">Overview</h1>
+          <span class="up" id="today-label" style="font-size:12.5px"></span>
+        </div>
+        <div class="top-right">
+          <span class="brand-pill-top">HṚDAYA AI · हृदय</span>
+          <button class="g sm top-pill-btn btn-3d" id="open-subj-mgr" type="button"><span class="gz-inline"
+              data-gz-icon="subjects"></span> Subjects</button>
+          <div class="top-pop-wrap">
+            <button class="av btn-3d" id="notif-bell" type="button" aria-label="Notifications" aria-expanded="false"
+              title="Notifications &amp; reminders">
+              <span class="gz-inline" data-gz-icon="bell"></span>
+              <span class="av-dot" id="notif-dot" hidden></span>
+            </button>
+            <div class="popover" id="notif-popover" hidden></div>
+          </div>
+          <div class="top-pop-wrap">
+            <button class="acct-pill btn-3d" id="acct-btn" type="button" aria-label="Account menu"
+              aria-expanded="false">
+              <span class="acct-av" id="acct-av">S</span>
+              <span id="acct-name">Student</span>
+              <span class="up" style="font-size:11px">⌄</span>
+            </button>
+            <div class="popover" id="acct-popover" hidden></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. DASHBOARD -->
+      <section id="dashboard">
+        <div id="reminder-banner" class="alert-bar" hidden>
+          <span id="reminder-text"></span>
+          <button class="g sm" id="dismiss-reminder" type="button">Dismiss</button>
+        </div>
+
+        <div class="welcome-3d-strip card tilt-3d" data-tilt-max="3" style="margin-bottom:16px">
+          <div class="flex-between">
+            <div>
+              <span class="tag" style="margin-bottom:4px">Your Learning. Your Growth. Your AI Companion.</span>
+              <h2 style="margin:0;font-size:20px" id="hi">Welcome back, Student</h2>
+            </div>
+            <div class="flex-gap">
+              <button class="g sm btn-3d" id="d-ai-btn" type="button">✨ AI Daily Plan</button>
+              <button class="g sm btn-3d" data-jump="planner" type="button">＋ Plan Study</button>
+              <button class="t sm btn-3d" data-jump="timer" type="button">⏱ Start Focus</button>
+            </div>
+          </div>
+          <div id="d-ai-rec" class="sub" hidden style="margin:12px 0 0;padding-top:10px;border-top:1px solid rgba(17,18,21,0.08);color:#111215;white-space:pre-wrap;font-size:13px"></div>
+        </div>
+
+        <div class="bento-top">
+          <div class="bento-col">
+            <div class="flex-between" style="margin-bottom:10px">
+              <h2 style="margin:0;font-size:18px">Study Progress</h2>
+              <span class="up" style="font-size:12px" id="d-progress">0% tasks done</span>
+            </div>
+            <div class="card pastel-blue portfolio-card tilt-3d" data-tilt-max="5">
+              <div class="flex-between" style="align-items:flex-start">
+                <div>
+                  <div class="hero-num" id="d-hrs-hero">0.0 hrs</div>
+                  <div class="up" style="font-size:12.5px">Focus time &amp; weekly momentum</div>
+                </div>
+                <div class="spark-tip" id="d-spark-tip">0 mins</div>
+              </div>
+              <div id="d-bars" class="spark-wrap"></div>
+              <div class="flex-between" style="margin-top:8px">
+                <div class="flex-gap" style="gap:4px">
+                  <button class="tf-chip" data-jump="timer" type="button">Focus</button>
+                  <button class="tf-chip on" type="button">1W</button>
+                  <button class="tf-chip" data-jump="planner" type="button">Plan</button>
+                  <button class="tf-chip" data-jump="notes" type="button">Notes</button>
+                </div>
+                <span class="up" style="font-size:11.5px" id="d-goal-summary">Goal: 120 mins/day</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bento-col">
+            <div class="flex-between" style="margin-bottom:10px">
+              <h2 style="margin:0;font-size:18px">Floating Study Stats</h2>
+              <button class="g sm" data-jump="planner" type="button"
+                style="border:0;background:transparent;padding:2px 6px">Open Calendar →</button>
+            </div>
+            <div class="grid g3 asset-trio">
+              <div class="card pastel-purple asset-card tilt-3d" data-tilt-max="8" id="card-subj-jump">
+                <div>
+                  <div class="asset-val" id="d-subj">0</div>
+                  <div class="asset-lbl">Subjects</div>
+                </div>
+                <div class="flex-between" style="margin-top:auto">
+                  <span class="asset-ic gz-squircle" data-gz-icon="subjects"></span>
+                  <span class="asset-delta">Active</span>
+                </div>
+              </div>
+              <div class="card pastel-mint asset-card tilt-3d" data-tilt-max="8" data-jump="notes">
+                <div>
+                  <div class="asset-val" id="d-notes">0</div>
+                  <div class="asset-lbl">Smart Notes</div>
+                </div>
+                <div class="flex-between" style="margin-top:auto">
+                  <span class="asset-ic gz-squircle" data-gz-icon="notes"></span>
+                  <span class="asset-delta ok">Saved</span>
+                </div>
+              </div>
+              <div class="card pastel-cream asset-card tilt-3d" data-tilt-max="8" data-jump="planner">
+                <div>
+                  <div class="asset-val" id="d-pending">0</div>
+                  <div class="asset-lbl">Pending Tasks</div>
+                </div>
+                <div class="flex-between" style="margin-top:auto">
+                  <span class="asset-ic gz-squircle" data-gz-icon="tasks"></span>
+                  <span class="asset-delta warn" id="d-pct-chip">0%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick-Access 3D Module Cards -->
+        <div class="grid g3 qa-3d-grid" style="margin-bottom:18px">
+          <div class="card qa-card tilt-3d" data-tilt-max="7" data-jump="assistant">
+            <span class="qa-ic gz-squircle" data-gz-icon="assistant"></span>
+            <div><b>AI Study Assistant</b><small>Tutor explanations, debugging &amp; PDFs</small></div>
+          </div>
+          <div class="card qa-card tilt-3d" data-tilt-max="7" data-jump="planner">
+            <span class="qa-ic gz-squircle" data-gz-icon="planner"></span>
+            <div><b>Smart Study Planner</b><small>Google Calendar UI &amp; AI timetables</small></div>
+          </div>
+          <div class="card qa-card tilt-3d" data-tilt-max="7" data-jump="notes">
+            <span class="qa-ic gz-squircle" data-gz-icon="notes"></span>
+            <div><b>Smart Notes</b><small>Auto-save, AI summaries &amp; 3D flashcards</small></div>
+          </div>
+          <div class="card qa-card tilt-3d" data-tilt-max="7" data-jump="timer">
+            <span class="qa-ic gz-squircle" data-gz-icon="timer"></span>
+            <div><b>Focus Timer</b><small>Pomodoro, daily study goal &amp; reports</small></div>
+          </div>
+          <div class="card qa-card tilt-3d" data-tilt-max="7" data-jump="resources">
+            <span class="qa-ic gz-squircle" data-gz-icon="resources"></span>
+            <div><b>My Resources</b><small>PDF uploads, previews &amp; AI summaries</small></div>
+          </div>
+          <div class="card qa-card tilt-3d" data-tilt-max="7" data-jump="career">
+            <span class="qa-ic gz-squircle" data-gz-icon="career"></span>
+            <div><b>Career Guidance</b><small>Roadmaps, skill gaps &amp; interview prep</small></div>
+          </div>
+        </div>
+
+        <div class="bento-bottom">
+          <div class="card" style="padding:20px">
+            <div class="flex-between" style="margin-bottom:12px">
+              <div>
+                <h2 style="margin:0;font-size:18px" id="dash-table-title">Upcoming Tasks &amp; Activity</h2>
+              </div>
+              <div class="flex-gap">
+                <button class="g sm dash-tab on" data-dtab="today" type="button">Today</button>
+                <button class="g sm dash-tab" data-dtab="deadlines" type="button">Deadlines</button>
+                <button class="g sm dash-tab" data-dtab="activity" type="button">Recent Activity</button>
+              </div>
+            </div>
+            <div id="d-plan"></div>
+            <div id="d-deadlines" hidden></div>
+            <div id="d-activity" hidden></div>
+          </div>
+
+          <div class="dark-promo-card tilt-3d" data-tilt-max="6">
+            <div class="promo-art" aria-hidden="true"></div>
+            <h2>Learn <span class="promo-pill">smarter</span><br>with HṚDAYA AI!</h2>
+            <p>Ask tough concepts, debug code, or generate study notes and roadmaps in seconds.</p>
+            <textarea id="dq" class="promo-input" rows="1" name="hrdaya_ask_query" autocomplete="off"
+              placeholder="Ask about OSI model, SQL joins, or paste code…" aria-label="Ask your study assistant"></textarea>
+            <button id="dgo" class="promo-cta btn-3d" type="button">Ask AI Now</button>
+          </div>
+        </div>
+
+        <footer class="app-footer">HṚDAYA AI (हृदय) · Your Learning. Your Growth. Your AI Companion. · Developed by
+          <b>Harthik</b>
+        </footer>
+      </section>
+
+      <!-- 3. AI STUDY ASSISTANT -->
+      <section id="assistant">
+        <div class="flex-between" style="margin-bottom:10px">
+          <div>
+            <h1>AI Study Assistant</h1>
+            <p class="sub" style="margin-bottom:0">Personal AI tutor with follow-up questions, chat history, and PDF
+              export.</p>
+          </div>
+          <div class="flex-gap">
+            <button class="g sm" id="c-new" type="button">+ New Chat</button>
+            <button class="t sm" id="c-pdf" type="button" disabled>⬇ Download PDF</button>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="card side-list">
+            <h2>Chat History</h2>
+            <div id="chat-sessions"></div>
+          </div>
+          <div class="card">
+            <div class="flex-gap" style="margin-bottom:10px">
+              <select id="c-subj" aria-label="Subject context" style="max-width:200px">
+                <option value="">All Subjects</option>
+              </select>
+              <span class="chip on" data-cmode="general">General</span>
+              <span class="chip" data-cmode="concept">Concept</span>
+              <span class="chip" data-cmode="step_by_step">Step-by-Step</span>
+              <span class="chip" data-cmode="programming">Programming</span>
+              <span class="chip" data-cmode="examples">Examples</span>
+            </div>
+            <div class="chat" id="chat">
+              <div class="msg">Hey! What are we studying today? Ask about a topic like the OSI model, walk through a
+                tough problem, or drop some code you want to debug together.</div>
+            </div>
+            <div class="ask">
+              <textarea id="cq" rows="1" name="hrdaya_chat_query" autocomplete="off"
+                placeholder="Ask a question or follow up in this conversation…" aria-label="Ask study question"
+                style="resize:none;overflow:hidden;min-height:42px;height:42px;line-height:20px"></textarea>
+              <button id="cgo" type="button">Send</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. SMART STUDY PLANNER (Google Calendar Style + Generative AI Timetable) -->
+      <section id="planner">
+        <div class="gcal-bar">
+          <div class="flex-gap">
+            <button class="gcal-create-btn" id="gcal-create-btn" type="button">＋ Create</button>
+            <button class="g sm gcal-pill" id="gcal-today" type="button">Today</button>
+            <div class="flex-gap" style="gap:4px">
+              <button class="g sm gcal-icon-btn" id="gcal-prev" type="button" aria-label="Previous">‹</button>
+              <button class="g sm gcal-icon-btn" id="gcal-next" type="button" aria-label="Next">›</button>
+            </div>
+            <h2 id="cal-title" style="margin:0;font-size:19px;font-weight:600">Study Calendar</h2>
+          </div>
+          <div class="flex-gap">
+            <input id="gcal-search" placeholder="Search calendar…" aria-label="Search calendar"
+              style="width:160px;padding:6px 10px;font-size:13px">
+            <div class="gcal-seg" role="tablist">
+              <button class="g sm" id="gcal-view-day" type="button">Day</button>
+              <button class="sm" id="gcal-view-week" type="button">Week</button>
+              <button class="g sm" id="gcal-view-month" type="button">Month</button>
+              <button class="g sm" id="gcal-view-tasks" type="button">✓ Tasks</button>
+            </div>
+            <button class="t sm" id="gcal-open-ai" type="button">✨ AI Timetable</button>
+            <button class="g sm" id="p-pdf-daily" type="button">⬇ Daily PDF</button>
+            <button class="g sm" id="p-pdf-weekly" type="button">⬇ Weekly PDF</button>
+          </div>
+        </div>
+
+        <div class="gcal-shell">
+          <aside class="gcal-side">
+            <div class="card" style="padding:12px">
+              <div class="flex-between" style="margin-bottom:8px">
+                <b id="gcal-mini-title" style="font-size:13px">Month</b>
+                <div class="flex-gap" style="gap:4px">
+                  <button class="g sm" id="gcal-mini-prev" type="button" style="padding:2px 8px">‹</button>
+                  <button class="g sm" id="gcal-mini-next" type="button" style="padding:2px 8px">›</button>
+                </div>
+              </div>
+              <div class="gcal-mini-grid" id="gcal-mini"></div>
+            </div>
+
+            <div class="card" style="padding:12px">
+              <h3 style="margin-bottom:8px">My Study Calendars</h3>
+              <label class="gcal-chk"><input type="checkbox" id="cal-filter-study" checked><span class="gcal-dot"
+                  style="background:#60a5fa"></span>Study Sessions</label>
+              <label class="gcal-chk"><input type="checkbox" id="cal-filter-assignment" checked><span class="gcal-dot"
+                  style="background:#fbbf24"></span>Assignments</label>
+              <label class="gcal-chk"><input type="checkbox" id="cal-filter-exam" checked><span class="gcal-dot"
+                  style="background:#f87171"></span>Exams</label>
+              <label class="gcal-chk"><input type="checkbox" id="cal-filter-ai" checked><span class="gcal-dot"
+                  style="background:#a78bfa"></span>AI Timetable Slots</label>
+            </div>
+
+            <div class="card" style="padding:12px">
+              <div class="flex-between" style="margin-bottom:4px">
+                <h3 style="margin:0">Progress</h3>
+                <small class="up" id="p-prog-label">0 / 0</small>
+              </div>
+              <div class="bar"><span id="p-prog-bar" style="width:0%"></span></div>
+            </div>
+
+            <div class="card" style="padding:12px">
+              <div class="flex-between" style="margin-bottom:8px">
+                <h3 style="margin:0">AI Timetables</h3>
+                <button class="g sm" id="gcal-side-ai" type="button" style="padding:2px 8px;font-size:11px">＋
+                  New</button>
+              </div>
+              <div id="tt-saved-list"></div>
+            </div>
+          </aside>
+
+          <div class="gcal-main card" style="padding:0;overflow:hidden">
+            <div id="planner-timegrid-wrap"></div>
+            <div id="planner-month-wrap" hidden></div>
+            <div id="planner-tasks-wrap" hidden style="padding:16px">
+              <div class="flex-between" style="margin-bottom:12px">
+                <h2 style="margin:0">All Tasks, Assignments &amp; Exams</h2>
+                <div class="flex-gap">
+                  <select id="t-filter-type" style="width:auto">
+                    <option value="">All Types</option>
+                    <option value="study">Study</option>
+                    <option value="assignment">Assignments</option>
+                    <option value="exam">Exams</option>
+                  </select>
+                  <select id="t-filter-prio" style="width:auto">
+                    <option value="">All Priorities</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                  <button class="sm" id="t-add-inline" type="button">＋ Add Task</button>
+                </div>
+              </div>
+              <div id="tasks"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. SMART NOTES -->
+      <section id="notes">
+        <div class="flex-between" style="margin-bottom:10px">
+          <div>
+            <h1>Smart Notes</h1>
+            <p class="sub" style="margin-bottom:0">Auto-save notes, subject organization, AI summary, explanation,
+              revision points, flashcards, and PDF export.</p>
+          </div>
+          <div class="flex-gap">
+            <button class="g sm" id="nnew" type="button">+ New Note</button>
+            <button class="t sm" id="n-pdf-all" type="button">⬇ Full Study PDF</button>
+            <button class="g sm" id="n-pdf-rev" type="button">⬇ Summary &amp; Revision PDF</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px">
+          <div class="flex-gap">
+            <input id="n-search" placeholder="Search notes by keyword…" style="flex:1;min-width:180px">
+            <select id="n-filter-subj" style="max-width:200px">
+              <option value="">All Subjects</option>
+            </select>
+            <label class="chip" style="margin:0"><input type="checkbox" id="n-filter-pin" style="width:auto"> 📌 Pinned
+              only</label>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="card side-list" id="nl"></div>
+          <div class="card">
+            <div class="flex-between" style="margin-bottom:8px">
+              <div class="flex-gap" style="flex:1">
+                <input id="nt" placeholder="Note title…" aria-label="Note title"
+                  style="font-size:17px;font-weight:700;flex:1">
+                <select id="n-subj" aria-label="Note subject" style="max-width:190px">
+                  <option value="">General</option>
+                </select>
+              </div>
+              <button class="g sm" id="npin" type="button" title="Pin or unpin note">📌 Pin</button>
+            </div>
+            <textarea id="nb" rows="10"
+              placeholder="Write or paste your lecture notes here… (Auto-saves automatically)"></textarea>
+            <div class="flex-between" style="margin-top:10px">
+              <div class="flex-gap">
+                <button id="nsave" type="button">Save</button>
+                <button class="t" id="ngen" type="button">Generate Notes with AI</button>
+                <button class="g" id="ndel" type="button">Delete</button>
+              </div>
+              <span id="nmsg" class="up" style="font-size:12px"></span>
+            </div>
+
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+              <div class="flex-between" style="margin-bottom:10px">
+                <h2 style="margin:0">AI Note Study Tools</h2>
+                <div class="flex-gap">
+                  <button class="sm" data-nai="summarize" type="button">Summarize</button>
+                  <button class="sm" data-nai="explain" type="button">Explain Simply</button>
+                  <button class="sm" data-nai="key_points" type="button">Key Points</button>
+                  <button class="sm" data-nai="revision" type="button">Revision Points</button>
+                  <button class="sm" data-nai="flashcards" type="button">Flashcards</button>
+                  <button class="t sm" data-nai="all" type="button">Generate All</button>
+                </div>
+              </div>
+              <div class="flex-gap" style="margin-bottom:10px">
+                <span class="chip on" data-ntab="summary">Summary</span>
+                <span class="chip" data-ntab="explanation">Simple Explanation</span>
+                <span class="chip" data-ntab="key_points">Important Points</span>
+                <span class="chip" data-ntab="revision">Revision Material</span>
+                <span class="chip" data-ntab="flashcards">Flashcards</span>
+              </div>
+              <div id="n-ai-view"
+                style="background:var(--card2);border-radius:10px;padding:14px;min-height:110px;white-space:pre-wrap">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. FOCUS TIMER -->
+      <section id="timer">
+        <div class="flex-between" style="margin-bottom:10px">
+          <div>
+            <h1>Focus Timer</h1>
+            <p class="sub" style="margin-bottom:0">Pomodoro &amp; custom focus sessions, breaks, daily focus goal,
+              history, and PDF reports.</p>
+          </div>
+          <div class="flex-gap">
+            <select id="f-pdf-range" style="width:auto">
+              <option value="week">This Week</option>
+              <option value="month">Last 30 Days</option>
+              <option value="all">All Time</option>
+            </select>
+            <button class="t sm" id="f-pdf" type="button">⬇ Download Report PDF</button>
+          </div>
+        </div>
+
+        <div class="grid g2" style="margin-bottom:14px">
+          <div class="card timer">
+            <svg width="250" height="250" viewBox="0 0 120 120" role="img" aria-label="Timer progress">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="var(--card2)" stroke-width="8" />
+              <circle id="ring" cx="60" cy="60" r="52" fill="none" stroke="var(--ac)" stroke-width="8"
+                stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="326.7" stroke-dashoffset="0" />
+            </svg>
+            <div class="tm" id="tm">25:00</div>
+            <div class="flex-gap" style="justify-content:center;margin-bottom:8px">
+              <span class="chip on" data-ftype="focus" data-m="25" id="chip-focus">Focus 25m</span>
+              <span class="chip" data-ftype="short_break" data-m="5" id="chip-short">Short Break 5m</span>
+              <span class="chip" data-ftype="long_break" data-m="15" id="chip-long">Long Break 15m</span>
+            </div>
+            <div class="flex-gap" style="justify-content:center;margin-bottom:10px">
+              <input id="f-custom-mins" type="number" min="1" max="180" placeholder="Custom mins" style="width:125px">
+              <button class="g sm" id="f-set-custom" type="button">Set Custom</button>
+            </div>
+            <div class="grid g2" style="width:100%;margin-bottom:10px">
+              <select id="f-subj">
+                <option value="">No subject linked</option>
+              </select>
+              <select id="f-task">
+                <option value="">No task linked</option>
+              </select>
+            </div>
+            <div class="flex-gap">
+              <button id="tgoBtn" type="button">Start Session</button>
+              <button class="g" id="trst" type="button">Reset</button>
+              <button class="g" id="tsave" type="button">Log Session</button>
+            </div>
+            <label class="shw" style="margin-top:10px"><input type="checkbox" id="f-autocycle" checked
+                style="width:auto"> Auto-switch to break after focus</label>
+            <p id="tlog" class="sub" style="margin:10px 0 0"></p>
+          </div>
+
+          <div class="card">
+            <h2>Daily Focus Goal</h2>
+            <div class="flex-between">
+              <span id="f-goal-label">0 / 120 mins today</span>
+              <b id="f-goal-pct">0%</b>
+            </div>
+            <div class="bar" style="margin-bottom:16px"><span id="f-goal-bar" style="width:0%"></span></div>
+            <div class="flex-between" style="margin-bottom:8px">
+              <h2 style="margin:0">AI Focus Insights</h2>
+              <button class="g sm btn-3d" id="f-ai-btn" type="button">✨ Analyze Focus</button>
+            </div>
+            <div id="f-ai-sug" class="sub" hidden style="margin:0 0 14px;white-space:pre-wrap;font-size:13px"></div>
+            <h2>Tasks for This Session</h2>
+            <div id="tt"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Focus History</h2>
+          <div class="table-wrap" id="f-history"></div>
+        </div>
+      </section>
+
+      <!-- 7. MY RESOURCES -->
+      <section id="resources">
+        <div class="flex-between" style="margin-bottom:10px">
+          <div>
+            <h1>My Resources</h1>
+            <p class="sub" style="margin-bottom:0">Upload PDFs &amp; study files, save educational links, preview
+              materials, and generate AI document summaries.</p>
+          </div>
+          <button id="radd" type="button">+ Add Resource</button>
+        </div>
+
+        <div class="flex-gap" style="margin-bottom:12px">
+          <input id="rs" placeholder="Search saved materials, subjects, or file names…" aria-label="Search resources"
+            style="flex:1;min-width:200px">
+          <select id="r-filter-subj" style="max-width:200px">
+            <option value="">All Subjects</option>
+          </select>
+        </div>
+
+        <div class="card" id="rform" hidden style="margin-bottom:14px">
+          <div class="flex-between" style="margin-bottom:8px">
+            <h2 id="rf-head" style="margin:0">Add Resource</h2>
+            <div class="flex-gap">
+              <span class="chip on" id="r-tab-file">Upload File</span>
+              <span class="chip" id="r-tab-link">Save Link</span>
+            </div>
+          </div>
+          <div class="grid g2">
+            <div><label for="rf-title">Title</label><input id="rf-title" placeholder="DBMS Normalization Notes"></div>
+            <div><label for="rf-subj">Subject</label><select id="rf-subj">
+                <option value="">General</option>
+              </select></div>
+          </div>
+          <div id="r-file-fields">
+            <label for="rf-file">Upload Study Document (PDF, TXT, MD, CSV, JSON, DOCX — max 16 MB)</label>
+            <input id="rf-file" type="file" accept=".pdf,.txt,.md,.csv,.json,.docx">
+          </div>
+          <div id="r-link-fields" hidden>
+            <div class="grid g3">
+              <div><label for="rf-cat">Category</label><input id="rf-cat" placeholder="DBMS"></div>
+              <div>
+                <label for="rf-kind">Kind</label>
+                <select id="rf-kind">
+                  <option value="Link">Link</option>
+                  <option value="PDF">PDF</option>
+                  <option value="Video">Video</option>
+                  <option value="Book">Book</option>
+                </select>
+              </div>
+              <div><label for="rf-url">URL</label><input id="rf-url" placeholder="https://..."></div>
+            </div>
+          </div>
+          <div class="flex-gap" style="margin-top:12px">
+            <button id="rf-save" type="button">Save Resource</button>
+            <button class="g" id="rf-cancel" type="button">Cancel</button>
+            <span id="rf-msg" class="up"></span>
+          </div>
+        </div>
+
+        <div id="rc" style="margin-bottom:8px"></div>
+        <div class="grid g3" id="rg"></div>
+      </section>
+
+      <!-- 8. CAREER GUIDANCE -->
+      <section id="career">
+        <div class="flex-between" style="margin-bottom:10px">
+          <div>
+            <h1>Career Guidance</h1>
+            <p class="sub" style="margin-bottom:0">Career recommendations, skill assessment, learning roadmaps, project
+              ideas, resume &amp; interview prep, and PDF export.</p>
+          </div>
+          <button class="t sm" id="career-pdf" type="button">⬇ Download Career Plan PDF</button>
+        </div>
+
+        <div class="card" style="margin-bottom:14px">
+          <h2>Generate Personalized Career Plan</h2>
+          <div class="grid g3">
+            <div><label for="cgoal">Target Role / Goal</label><input id="cgoal"
+                placeholder="Cybersecurity Analyst or Backend Engineer"></div>
+            <div><label for="cint">Interests</label><input id="cint" placeholder="Networking, Security, Cloud"></div>
+            <div><label for="cskills">Current Skills</label><input id="cskills" placeholder="Python, Linux, SQL"></div>
+          </div>
+          <div class="flex-gap" style="margin-top:12px">
+            <button class="t" id="cbtn" type="button">Generate Career Roadmap</button>
+            <button class="g" id="c-int-btn" type="button">Generate Interview Prep (Tech &amp; HR)</button>
+            <span id="crec-status" class="up"></span>
+          </div>
+        </div>
+
+        <div class="grid g2" style="margin-bottom:14px">
+          <div class="card">
+            <h2>Career Recommendations</h2>
+            <div id="c-paths"></div>
+          </div>
+          <div class="card">
+            <h2>Skill Assessment &amp; Gaps</h2>
+            <div id="sk"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px">
+          <h2>Step-by-Step Learning Roadmap</h2>
+          <div class="road" id="road"></div>
+          <p id="crec" class="sub" style="margin:12px 0 0"></p>
+        </div>
+
+        <div class="grid g2" style="margin-bottom:14px">
+          <div class="card">
+            <h2>Practical Project Suggestions</h2>
+            <div id="c-projects"></div>
+          </div>
+          <div class="card">
+            <h2>Recommended Certifications</h2>
+            <div id="c-certs"></div>
+          </div>
+        </div>
+
+        <div class="grid g2">
+          <div class="card">
+            <h2>Resume Guidance</h2>
+            <p class="sub" style="margin-bottom:8px">Paste your resume summary or project bullets for AI feedback.</p>
+            <textarea id="rtxt" rows="5" placeholder="Paste your resume summary, skills, and project highlights…"
+              style="margin-bottom:10px"></textarea>
+            <button id="rsm" type="button">Review My Resume</button>
+            <div id="rsmo" class="sub" style="margin-top:10px;white-space:pre-wrap"></div>
+          </div>
+          <div class="card">
+            <h2>Interview Preparation (Technical &amp; HR)</h2>
+            <div id="c-interview"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. SETTINGS -->
+      <section id="settings">
+        <h1>Settings</h1>
+        <p class="sub">Manage account info, notifications, theme, study preferences, active sessions, and privacy.</p>
+
+        <div class="grid g2" style="margin-bottom:14px">
+          <div class="card">
+            <h2>Account Information</h2>
+            <label for="pn">Full Name</label><input id="pn" autocomplete="one-time-code">
+            <label for="pe">Email</label><input id="pe" type="email" autocomplete="email">
+            <label for="pc">Course / Major</label><input id="pc" placeholder="B.Tech Computer Science">
+            <label for="pb">Bio</label><textarea id="pb" rows="2" placeholder="Tell us about your studies…"></textarea>
+            <div class="flex-gap" style="margin-top:12px">
+              <button id="psv" type="button">Save Account &amp; Preferences</button>
+              <span id="pm" class="sub" style="margin:0"></span>
+            </div>
+
+            <h2 style="margin-top:22px">Change Password</h2>
+            <label for="cp-cur">Current Password</label><input id="cp-cur" type="password"
+              autocomplete="new-password">
+            <label for="cp-new">New Password</label><input id="cp-new" type="password" autocomplete="new-password">
+            <label for="cp-con">Confirm New Password</label><input id="cp-con" type="password"
+              autocomplete="new-password">
+            <div class="flex-gap" style="margin-top:12px">
+              <button id="cp-btn" type="button">Update Password</button>
+              <span id="cp-msg" class="sub" style="margin:0"></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Appearance</h2>
+            <div>
+              <label for="set-accent">Theme Accent</label>
+              <select id="set-accent">
+                <option value="indigo">Indigo Violet</option>
+                <option value="teal">Ocean Teal</option>
+                <option value="emerald">Emerald Green</option>
+                <option value="rose">Crimson Rose</option>
+                <option value="amber">Warm Amber</option>
+              </select>
+            </div>
+
+            <h2 style="margin-top:18px">Study Preferences</h2>
+            <div class="grid g2">
+              <div><label for="set-goal">Daily Study Goal (mins)</label><input id="set-goal" type="number" min="15"
+                  max="720" value="120"></div>
+              <div><label for="set-focus">Default Focus (mins)</label><input id="set-focus" type="number" min="1"
+                  max="180" value="25"></div>
+              <div><label for="set-sbreak">Short Break (mins)</label><input id="set-sbreak" type="number" min="1"
+                  max="60" value="5"></div>
+              <div><label for="set-lbreak">Long Break (mins)</label><input id="set-lbreak" type="number" min="1"
+                  max="90" value="15"></div>
+            </div>
+
+            <h2 style="margin-top:18px">Notifications</h2>
+            <div id="nf"></div>
+            <div class="banner" id="pbanner">Your Study Space</div>
+          </div>
+        </div>
+
+        <div class="grid g2">
+          <div class="card">
+            <div class="flex-between" style="margin-bottom:8px">
+              <h2 style="margin:0">Privacy &amp; Security — Active Sessions</h2>
+              <button class="g sm" id="refresh-sessions" type="button">Refresh</button>
+            </div>
+            <div id="session-list"></div>
+          </div>
+          <div class="card">
+            <h2>Account Actions &amp; Deletion</h2>
+            <p class="sub">Sign out of your current session, or permanently delete your account and all MySQL study
+              data.</p>
+            <div class="flex-gap" style="margin-bottom:14px">
+              <button class="g" id="settings-out" type="button">Sign Out</button>
+            </div>
+            <div style="padding-top:12px;border-top:1px solid var(--line)">
+              <label for="del-confirm" id="del-confirm-label">Confirm your password to permanently delete your
+                account</label>
+              <input id="del-confirm" type="password" placeholder="Enter password (or DELETE for Google-only accounts)">
+              <div class="flex-gap" style="margin-top:10px">
+                <button class="d" id="del-account-btn" type="button">Delete Account</button>
+                <span id="del-msg" class="up"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Subject Manager Modal -->
+  <div class="modal-bg" id="subj-modal" hidden>
+    <div class="modal">
+      <div class="flex-between" style="margin-bottom:12px">
+        <h2 style="margin:0">Manage Subjects</h2>
+        <button class="g sm" id="close-subj-mgr" type="button">✕ Close</button>
+      </div>
+      <div class="grid g3" style="margin-bottom:12px">
+        <input id="sm-name" placeholder="Subject name (like Computer Networks)">
+        <input id="sm-code" placeholder="Course code (like CS301)">
+        <input id="sm-grade" placeholder="Target or current grade (like A)">
+      </div>
+      <div class="flex-gap" style="margin-bottom:14px">
+        <button id="sm-save" type="button">Add Subject</button>
+        <button class="g" id="sm-cancel" type="button" hidden>Cancel Edit</button>
+      </div>
+      <div id="sm-list"></div>
+    </div>
+  </div>
+
+  <!-- Resource Preview / Summary Modal -->
+  <div class="modal-bg" id="res-modal" hidden>
+    <div class="modal">
+      <div class="flex-between" style="margin-bottom:10px">
+        <h2 id="res-modal-title" style="margin:0">Resource Preview</h2>
+        <button class="g sm" id="close-res-modal" type="button">✕ Close</button>
+      </div>
+      <div id="res-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Google Calendar-Style Floating Event / Task Modal -->
+  <div class="modal-bg" id="gcal-event-modal" hidden>
+    <div class="modal gcal-modal">
+      <div class="flex-between" style="margin-bottom:8px">
+        <span class="up" id="gcal-modal-head" style="font-size:12px">New Study Event</span>
+        <button class="g sm" id="close-gcal-event" type="button" style="border:0;padding:4px 8px">✕</button>
+      </div>
+      <input id="tq" class="gcal-title-inp" placeholder="Add title" aria-label="Event or task title">
+      <div class="flex-gap" style="margin:12px 0">
+        <button class="gcal-type-pill on" data-ttype="study" type="button">Study</button>
+        <button class="gcal-type-pill" data-ttype="assignment" type="button">Assignment</button>
+        <button class="gcal-type-pill" data-ttype="exam" type="button">Exam</button>
+      </div>
+      <div class="gcal-form-row">
+        <span>🕒</span>
+        <div class="grid g3" style="flex:1;gap:8px">
+          <div><label for="tsched" style="margin-top:0">Date</label><input id="tsched" type="date"></div>
+          <div><label for="tstart" style="margin-top:0">Start time</label><input id="tstart" type="time"></div>
+          <div><label for="tend" style="margin-top:0">End time</label><input id="tend" type="time"></div>
+        </div>
+      </div>
+      <div class="gcal-form-row">
+        <span>📚</span>
+        <div class="grid g2" style="flex:1;gap:8px">
+          <div><label for="t-subj" style="margin-top:0">Subject</label><select id="t-subj">
+              <option value="">General</option>
+            </select></div>
+          <div><label for="t-prio" style="margin-top:0">Priority</label><select id="t-prio">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select></div>
+        </div>
+      </div>
+      <div class="gcal-form-row">
+        <span>🔔</span>
+        <div class="grid g2" style="flex:1;gap:8px">
+          <div><label for="tdue" style="margin-top:0">Due / Exam Date</label><input id="tdue" type="date"></div>
+          <div><label for="trem" style="margin-top:0">Reminder</label><input id="trem" type="datetime-local"></div>
+        </div>
+      </div>
+      <div class="gcal-form-row">
+        <span>📝</span>
+        <textarea id="tnotes" rows="2" placeholder="Add notes or study topics…" style="flex:1"></textarea>
+      </div>
+      <div class="flex-between" style="margin-top:16px">
+        <div class="flex-gap">
+          <button class="g sm" id="gcal-ev-done" type="button" hidden>✓ Mark Done</button>
+          <button class="d sm" id="gcal-ev-del" type="button" hidden>Delete</button>
+        </div>
+        <div class="flex-gap">
+          <button class="g" id="gcal-ev-cancel" type="button">Cancel</button>
+          <button id="tgo" type="button" style="border-radius:99px;padding:8px 22px">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generative AI Timetable Modal -->
+  <div class="modal-bg" id="gcal-ai-modal" hidden>
+    <div class="modal">
+      <div class="flex-between" style="margin-bottom:10px">
+        <div>
+          <h2 style="margin:0">✨ Generative AI Study Timetable</h2>
+          <p class="sub" style="margin:2px 0 0">Automatically distribute study blocks across your Google Calendar grid.
+          </p>
+        </div>
+        <button class="g sm" id="close-gcal-ai" type="button">✕ Close</button>
+      </div>
+      <div class="grid g3">
+        <div>
+          <label for="tt-type">Plan Type</label>
+          <select id="tt-type">
+            <option value="weekly">Weekly Timetable</option>
+            <option value="daily">Daily Timetable</option>
+          </select>
+        </div>
+        <div>
+          <label for="tt-start">Start Date</label>
+          <input id="tt-start" type="date">
+        </div>
+        <div>
+          <label for="tt-hrs">Study Hours / Day</label>
+          <input id="tt-hrs" type="number" min="1" max="16" value="4">
+        </div>
+      </div>
+      <label for="tt-subjs">Subjects (comma-separated, or leave blank to use your saved subjects)</label>
+      <input id="tt-subjs" placeholder="Computer Networks, DBMS, OS, Algorithms, Math">
+      <label for="tt-exam">Exam Dates &amp; Priorities</label>
+      <input id="tt-exam" placeholder="CN &amp; DBMS exams are in 2 weeks; focus extra on high-priority topics">
+      <div class="flex-gap" style="margin-top:12px">
+        <button class="t" id="tt-gen" type="button">✨ Generate with AI</button>
+        <button class="g" id="tt-auto" type="button">⚡ Smart Auto-Schedule (Offline)</button>
+        <span id="tt-msg" class="up"></span>
+      </div>
+      <div id="tt-output" class="table-wrap" style="margin-top:14px"></div>
+      <div class="flex-between" id="tt-actions" style="margin-top:12px" hidden>
+        <div class="flex-gap">
+          <button id="tt-apply" type="button">📅 Apply All Slots to Calendar</button>
+          <button class="g sm" id="tt-pdf-btn" type="button">⬇ Download Timetable PDF</button>
+        </div>
+        <button class="g sm" id="tt-del-btn" type="button">Delete Timetable</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="genz-icons.js"></script>
+  <script src="3d-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
