@@ -2,10 +2,8 @@ from datetime import date, datetime, timedelta
 
 from flask import Blueprint, jsonify
 from flask_jwt_extended import jwt_required
-from sqlalchemy import func
 
 from ai_service import ask_ai
-from extensions import db
 from models import (
     FocusSession,
     Goal,
@@ -124,27 +122,14 @@ def dashboard():
         )
     recent_activity.sort(key=lambda x: x["timestamp"], reverse=True)
 
-    today_start = datetime.combine(today, datetime.min.time())
-    today_focus_minutes = int(
-        db.session.query(func.coalesce(func.sum(FocusSession.minutes), 0))
-        .filter(
-            FocusSession.user_id == uid,
-            FocusSession.session_type == "focus",
-            FocusSession.created_at >= today_start,
-        )
-        .scalar()
-        or 0
+    today_start = datetime.combine(datetime.utcnow().date(), datetime.min.time())
+    all_focus_sessions = FocusSession.query.filter_by(user_id=uid, session_type="focus").all()
+    today_focus_minutes = sum(
+        int(f.minutes or 0)
+        for f in all_focus_sessions
+        if f.created_at and f.created_at >= today_start
     )
-
-    total_focus_minutes = int(
-        db.session.query(func.coalesce(func.sum(FocusSession.minutes), 0))
-        .filter(
-            FocusSession.user_id == uid,
-            FocusSession.session_type == "focus",
-        )
-        .scalar()
-        or 0
-    )
+    total_focus_minutes = sum(int(f.minutes or 0) for f in all_focus_sessions)
 
     attempts = QuizAttempt.query.filter_by(user_id=uid).all()
     avg_score = (
@@ -194,15 +179,11 @@ def dashboard_recommendations():
         + ")"
         for t in pending
     ]
-    focus_mins = int(
-        db.session.query(func.coalesce(func.sum(FocusSession.minutes), 0))
-        .filter(
-            FocusSession.user_id == u.id,
-            FocusSession.session_type == "focus",
-            FocusSession.created_at >= datetime.combine(date.today(), datetime.min.time()),
-        )
-        .scalar()
-        or 0
+    today_start = datetime.combine(datetime.utcnow().date(), datetime.min.time())
+    focus_mins = sum(
+        int(f.minutes or 0)
+        for f in FocusSession.query.filter_by(user_id=u.id, session_type="focus").all()
+        if f.created_at and f.created_at >= today_start
     )
     prompt = (
         f"Student: {u.name} | Course: {prof.course or 'General Studies'}\n"

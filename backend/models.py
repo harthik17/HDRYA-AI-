@@ -1,21 +1,22 @@
 from datetime import datetime
-from sqlalchemy.dialects.mysql import LONGTEXT
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from extensions import db
-
-LongText = db.Text().with_variant(LONGTEXT, "mysql")
+from firestore_store import FirestoreModel
 
 
-class User(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(120), nullable=False)
-    email = db.Column(db.String(255), unique=True, nullable=False, index=True)
-    password_hash = db.Column(db.String(255), nullable=True)
-    google_id = db.Column(db.String(128), unique=True, nullable=True, index=True)
-    auth_provider = db.Column(db.String(20), nullable=False, default="email")
-    avatar_url = db.Column(db.String(500), default="")
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+class User(FirestoreModel):
+    __collection__ = "users"
+    _fields = {
+        "name": "",
+        "email": "",
+        "password_hash": None,
+        "google_id": None,
+        "firebase_uid": None,
+        "auth_provider": "email",
+        "avatar_url": "",
+        "created_at": datetime.utcnow,
+    }
+    _datetime_fields = ("created_at",)
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -26,191 +27,244 @@ class User(db.Model):
         return check_password_hash(self.password_hash, password)
 
 
-class UserProfile(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), unique=True, nullable=False)
-    course = db.Column(db.String(160), default="")
-    bio = db.Column(db.Text, default="")
-    notifications = db.Column(db.Text, default="{}")
-    theme = db.Column(db.String(20), default="light")
-    theme_accent = db.Column(db.String(30), default="indigo")
-    daily_study_goal_mins = db.Column(db.Integer, default=120)
-    focus_mins = db.Column(db.Integer, default=25)
-    short_break_mins = db.Column(db.Integer, default=5)
-    long_break_mins = db.Column(db.Integer, default=15)
-    long_break_interval = db.Column(db.Integer, default=4)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+class UserProfile(FirestoreModel):
+    __collection__ = "user_profiles"
+    _fields = {
+        "user_id": None,
+        "course": "",
+        "bio": "",
+        "notifications": "{}",
+        "theme": "light",
+        "theme_accent": "indigo",
+        "daily_study_goal_mins": 120,
+        "focus_mins": 25,
+        "short_break_mins": 5,
+        "long_break_mins": 15,
+        "long_break_interval": 4,
+        "updated_at": datetime.utcnow,
+    }
+    _datetime_fields = ("updated_at",)
+    _auto_update_fields = ("updated_at",)
 
 
-class TokenBlocklist(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    jti = db.Column(db.String(64), nullable=False, index=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+class TokenBlocklist(FirestoreModel):
+    __collection__ = "token_blocklist"
+    _fields = {
+        "jti": "",
+        "created_at": datetime.utcnow,
+    }
+    _datetime_fields = ("created_at",)
 
 
-class UserSession(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
-    jti = db.Column(db.String(64), nullable=False, unique=True, index=True)
-    user_agent = db.Column(db.String(255), default="")
-    ip_address = db.Column(db.String(64), default="")
-    revoked = db.Column(db.Boolean, default=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    last_active_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+class UserSession(FirestoreModel):
+    __collection__ = "user_sessions"
+    _fields = {
+        "user_id": None,
+        "jti": "",
+        "user_agent": "",
+        "ip_address": "",
+        "revoked": False,
+        "created_at": datetime.utcnow,
+        "last_active_at": datetime.utcnow,
+    }
+    _datetime_fields = ("created_at", "last_active_at")
+    _auto_update_fields = ("last_active_at",)
 
 
-class PasswordResetCode(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
-    email = db.Column(db.String(255), nullable=False, index=True)
-    code = db.Column(db.String(12), nullable=False)
-    expires_at = db.Column(db.DateTime, nullable=False)
-    used = db.Column(db.Boolean, default=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+class PasswordResetCode(FirestoreModel):
+    __collection__ = "password_reset_codes"
+    _fields = {
+        "user_id": None,
+        "email": "",
+        "code": "",
+        "expires_at": None,
+        "used": False,
+        "created_at": datetime.utcnow,
+    }
+    _datetime_fields = ("expires_at", "created_at")
 
 
-class Subject(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    name = db.Column(db.String(160), nullable=False)
-    code = db.Column(db.String(40), default="")
-    grade = db.Column(db.String(20), default="")
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+class Subject(FirestoreModel):
+    __collection__ = "subjects"
+    _fields = {
+        "user_id": None,
+        "name": "",
+        "code": "",
+        "grade": "",
+        "created_at": datetime.utcnow,
+    }
+    _datetime_fields = ("created_at",)
 
 
-class Task(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    subject_id = db.Column(db.Integer, db.ForeignKey("subject.id"), nullable=True)
-    title = db.Column(db.String(240), nullable=False)
-    task_type = db.Column(db.String(20), default="study")  # study | assignment | exam
-    priority = db.Column(db.String(10), default="Medium")  # High | Medium | Low
-    due_date = db.Column(db.Date, nullable=True)
-    scheduled_date = db.Column(db.Date, nullable=True)
-    start_time = db.Column(db.String(10), default="")
-    end_time = db.Column(db.String(10), default="")
-    reminder_at = db.Column(db.DateTime, nullable=True)
-    notes = db.Column(db.Text, default="")
-    completed = db.Column(db.Boolean, default=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+class Task(FirestoreModel):
+    __collection__ = "tasks"
+    _fields = {
+        "user_id": None,
+        "subject_id": None,
+        "title": "",
+        "task_type": "study",
+        "priority": "Medium",
+        "due_date": None,
+        "scheduled_date": None,
+        "start_time": "",
+        "end_time": "",
+        "reminder_at": None,
+        "notes": "",
+        "completed": False,
+        "created_at": datetime.utcnow,
+    }
+    _date_fields = ("due_date", "scheduled_date")
+    _datetime_fields = ("reminder_at", "created_at")
 
 
-class StudyTimetable(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    title = db.Column(db.String(200), nullable=False)
-    plan_type = db.Column(db.String(20), default="weekly")  # daily | weekly
-    start_date = db.Column(db.Date, nullable=True)
-    end_date = db.Column(db.Date, nullable=True)
-    slots_json = db.Column(LongText, default="[]")
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+class StudyTimetable(FirestoreModel):
+    __collection__ = "study_timetables"
+    _fields = {
+        "user_id": None,
+        "title": "",
+        "plan_type": "weekly",
+        "start_date": None,
+        "end_date": None,
+        "slots_json": "[]",
+        "created_at": datetime.utcnow,
+    }
+    _date_fields = ("start_date", "end_date")
+    _datetime_fields = ("created_at",)
 
 
-class Note(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    subject_id = db.Column(db.Integer, db.ForeignKey("subject.id"), nullable=True)
-    title = db.Column(db.String(240), nullable=False)
-    content = db.Column(LongText, default="")
-    is_pinned = db.Column(db.Boolean, default=False)
-    ai_summary = db.Column(LongText, default="")
-    ai_explanation = db.Column(LongText, default="")
-    key_points = db.Column(LongText, default="")
-    revision_points = db.Column(LongText, default="")
-    flashcards_json = db.Column(LongText, default="[]")
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+class Note(FirestoreModel):
+    __collection__ = "notes"
+    _fields = {
+        "user_id": None,
+        "subject_id": None,
+        "title": "",
+        "content": "",
+        "is_pinned": False,
+        "ai_summary": "",
+        "ai_explanation": "",
+        "key_points": "",
+        "revision_points": "",
+        "flashcards_json": "[]",
+        "created_at": datetime.utcnow,
+        "updated_at": datetime.utcnow,
+    }
+    _datetime_fields = ("created_at", "updated_at")
+    _auto_update_fields = ("updated_at",)
 
 
-class ChatSession(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    subject_id = db.Column(db.Integer, db.ForeignKey("subject.id"), nullable=True)
-    title = db.Column(db.String(200), nullable=False, default="New Study Chat")
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+class ChatSession(FirestoreModel):
+    __collection__ = "chat_sessions"
+    _fields = {
+        "user_id": None,
+        "subject_id": None,
+        "title": "New Study Chat",
+        "created_at": datetime.utcnow,
+        "updated_at": datetime.utcnow,
+    }
+    _datetime_fields = ("created_at", "updated_at")
+    _auto_update_fields = ("updated_at",)
 
 
-class ChatMessage(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    session_id = db.Column(
-        db.Integer, db.ForeignKey("chat_session.id", ondelete="CASCADE"), nullable=False, index=True
-    )
-    role = db.Column(db.String(20), nullable=False)  # user | assistant
-    mode = db.Column(db.String(30), default="general")
-    content = db.Column(LongText, nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+class ChatMessage(FirestoreModel):
+    __collection__ = "chat_messages"
+    _fields = {
+        "session_id": None,
+        "role": "user",
+        "mode": "general",
+        "content": "",
+        "created_at": datetime.utcnow,
+    }
+    _datetime_fields = ("created_at",)
 
 
-class Goal(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    title = db.Column(db.String(240), nullable=False)
-    target = db.Column(db.Integer, default=100)
-    progress = db.Column(db.Integer, default=0)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+class Goal(FirestoreModel):
+    __collection__ = "goals"
+    _fields = {
+        "user_id": None,
+        "title": "",
+        "target": 100,
+        "progress": 0,
+        "created_at": datetime.utcnow,
+    }
+    _datetime_fields = ("created_at",)
 
 
-class Resource(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    subject_id = db.Column(db.Integer, db.ForeignKey("subject.id"), nullable=True)
-    title = db.Column(db.String(240), nullable=False)
-    category = db.Column(db.String(100), default="General")
-    url = db.Column(db.String(1000), default="")
-    kind = db.Column(db.String(40), default="Link")
-    file_name = db.Column(db.String(255), default="")
-    stored_path = db.Column(db.String(500), default="")
-    mime_type = db.Column(db.String(120), default="")
-    file_size = db.Column(db.Integer, default=0)
-    ai_summary = db.Column(LongText, default="")
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+class Resource(FirestoreModel):
+    __collection__ = "resources"
+    _fields = {
+        "user_id": None,
+        "subject_id": None,
+        "title": "",
+        "category": "General",
+        "url": "",
+        "kind": "Link",
+        "file_name": "",
+        "stored_path": "",
+        "mime_type": "",
+        "file_size": 0,
+        "ai_summary": "",
+        "created_at": datetime.utcnow,
+    }
+    _datetime_fields = ("created_at",)
 
 
-class FocusSession(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    subject_id = db.Column(db.Integer, db.ForeignKey("subject.id"), nullable=True)
-    task_id = db.Column(db.Integer, db.ForeignKey("task.id"), nullable=True)
-    session_type = db.Column(db.String(20), default="focus")  # focus | short_break | long_break
-    minutes = db.Column(db.Integer, nullable=False)
-    completed = db.Column(db.Boolean, default=True)
-    note = db.Column(db.String(240), default="")
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+class FocusSession(FirestoreModel):
+    __collection__ = "focus_sessions"
+    _fields = {
+        "user_id": None,
+        "subject_id": None,
+        "task_id": None,
+        "session_type": "focus",
+        "minutes": 0,
+        "completed": True,
+        "note": "",
+        "created_at": datetime.utcnow,
+    }
+    _datetime_fields = ("created_at",)
 
 
-class CareerPlan(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), unique=True, nullable=False)
-    target_role = db.Column(db.String(200), default="")
-    interests = db.Column(db.Text, default="")
-    skills = db.Column(db.Text, default="")
-    career_paths_json = db.Column(LongText, default="[]")
-    roadmap_json = db.Column(LongText, default="[]")
-    skill_gaps_json = db.Column(LongText, default="[]")
-    projects_json = db.Column(LongText, default="[]")
-    certifications_json = db.Column(LongText, default="[]")
-    interview_qa_json = db.Column(LongText, default="[]")
-    recommendations = db.Column(LongText, default="")
-    resume_feedback = db.Column(LongText, default="")
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+class CareerPlan(FirestoreModel):
+    __collection__ = "career_plans"
+    _fields = {
+        "user_id": None,
+        "target_role": "",
+        "interests": "",
+        "skills": "",
+        "career_paths_json": "[]",
+        "roadmap_json": "[]",
+        "skill_gaps_json": "[]",
+        "projects_json": "[]",
+        "certifications_json": "[]",
+        "interview_qa_json": "[]",
+        "recommendations": "",
+        "resume_feedback": "",
+        "updated_at": datetime.utcnow,
+    }
+    _datetime_fields = ("updated_at",)
+    _auto_update_fields = ("updated_at",)
 
 
-class QuizQuestion(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    topic = db.Column(db.String(160), default="General")
-    question = db.Column(db.Text, nullable=False)
-    options_json = db.Column(db.Text, nullable=False)
-    correct_index = db.Column(db.Integer, nullable=False, default=0)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+class QuizQuestion(FirestoreModel):
+    __collection__ = "quiz_questions"
+    _fields = {
+        "user_id": None,
+        "topic": "General",
+        "question": "",
+        "options_json": "[]",
+        "correct_index": 0,
+        "created_at": datetime.utcnow,
+    }
+    _datetime_fields = ("created_at",)
 
 
-class QuizAttempt(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    topic = db.Column(db.String(160), default="General")
-    total_questions = db.Column(db.Integer, nullable=False)
-    correct_count = db.Column(db.Integer, nullable=False)
-    score_percent = db.Column(db.Integer, nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+class QuizAttempt(FirestoreModel):
+    __collection__ = "quiz_attempts"
+    _fields = {
+        "user_id": None,
+        "topic": "General",
+        "total_questions": 0,
+        "correct_count": 0,
+        "score_percent": 0,
+        "created_at": datetime.utcnow,
+    }
+    _datetime_fields = ("created_at",)

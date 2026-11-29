@@ -9,6 +9,7 @@ from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token as google_id_token
 
 from extensions import db
+from firebase_service import delete_firebase_user, verify_firebase_id_token
 from models import (
     CareerPlan,
     ChatMessage,
@@ -56,7 +57,13 @@ def _issue_session_token(u: User) -> str:
 @auth_bp.get("/api/auth/config")
 def auth_config():
     cid = current_app.config.get("GOOGLE_CLIENT_ID", "")
-    return jsonify(google_enabled=bool(cid), google_client_id=cid)
+    fb_ok = bool(current_app.config.get("FIREBASE_CONFIGURED")) or bool(current_app.config.get("TESTING"))
+    return jsonify(
+        google_enabled=bool(cid),
+        google_client_id=cid,
+        firebase_enabled=fb_ok,
+        firebase_project_id=current_app.config.get("FIREBASE_PROJECT_ID", ""),
+    )
 
 
 @auth_bp.post("/api/auth/register")
@@ -140,6 +147,63 @@ def google_login():
         if not u.google_id:
             u.google_id = google_sub
         if u.auth_provider == "email":
+            u.auth_provider = "both"
+        if picture and not u.avatar_url:
+            u.avatar_url = picture
+        db.session.commit()
+
+    get_or_create_profile(u.id)
+    token = _issue_session_token(u)
+    return jsonify(access_token=token, user=user_payload(u))
+
+
+@auth_bp.post("/api/auth/firebase")
+def firebase_login():
+    """Verify a Firebase ID token (Email/Password or Google Sign-In) and sync Firestore user."""
+    data = request.get_json(silent=True) or {}
+    id_token = (data.get("id_token") or data.get("credential") or "").strip()
+    if not id_token:
+        return fail("Firebase id_token is required.")
+
+    try:
+        claims = verify_firebase_id_token(id_token, config=current_app.config)
+    except Exception as exc:
+        return fail(f"Invalid Firebase token: {exc}", 401)
+
+    uid = str(claims.get("uid") or claims.get("sub") or "").strip()
+    email = str(claims.get("email") or "").strip().lower()
+    if not uid or not valid_email(email):
+        return fail("Firebase account did not return a valid email.", 401)
+
+    fb_info = claims.get("firebase") or {}
+    sign_in_provider = str(fb_info.get("sign_in_provider") or "").lower()
+    is_google = "google" in sign_in_provider
+    provider_label = "google" if is_google else "email"
+
+    fallback_name = email.split("@")[0]
+    req_name = str(data.get("name") or "").strip()
+    name = (req_name or str(claims.get("name") or "").strip() or fallback_name)[:120]
+    picture = str(claims.get("picture") or "")[:500]
+
+    u = User.query.filter_by(firebase_uid=uid).first() or User.query.filter_by(email=email).first()
+    if not u:
+        u = User(
+            name=name or "Student",
+            email=email,
+            firebase_uid=uid,
+            auth_provider=provider_label,
+            avatar_url=picture,
+        )
+        db.session.add(u)
+        db.session.commit()
+    else:
+        if not u.firebase_uid:
+            u.firebase_uid = uid
+        if req_name and len(req_name) >= 2:
+            u.name = req_name[:120]
+        if is_google and u.auth_provider == "email":
+            u.auth_provider = "both"
+        elif not is_google and u.auth_provider == "google":
             u.auth_provider = "both"
         if picture and not u.avatar_url:
             u.avatar_url = picture
@@ -402,7 +466,10 @@ def delete_account():
     Subject.query.filter_by(user_id=u.id).delete()
     PasswordResetCode.query.filter_by(user_id=u.id).delete()
     UserSession.query.filter_by(user_id=u.id).delete()
+    firebase_uid = u.firebase_uid
     UserProfile.query.filter_by(user_id=u.id).delete()
     db.session.delete(u)
     db.session.commit()
+    if firebase_uid:
+        delete_firebase_user(firebase_uid, config=current_app.config)
     return jsonify(message="Account and all personal data deleted.")

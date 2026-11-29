@@ -14,11 +14,11 @@ from extensions import db
 
 @pytest.fixture()
 def app(tmp_path):
-    db_file = tmp_path / "test_buddy.db"
     flask_app = create_app(
         {
             "TESTING": True,
-            "SQLALCHEMY_DATABASE_URI": f"sqlite:///{db_file}",
+            "FIREBASE_CONFIGURED": True,
+            "FIREBASE_STORAGE_BUCKET": "",
             "SECRET_KEY": "test-secret-key-for-automated-suite",
             "JWT_SECRET_KEY": "test-jwt-secret-key-for-automated-suite",
             "UPLOAD_FOLDER": str(tmp_path / "uploads"),

@@ -25,7 +25,6 @@ from routes.notes import notes_bp
 from routes.planner import planner_bp
 from routes.quizzes import quizzes_bp
 from routes.resources import resources_bp
-from services.schema_service import ensure_schema_columns
 
 
 def create_app(config_override=None):
@@ -33,9 +32,6 @@ def create_app(config_override=None):
     app.config.from_object(Config)
     if config_override:
         app.config.update(config_override)
-        uri = app.config.get("SQLALCHEMY_DATABASE_URI", "")
-        if uri.startswith("sqlite"):
-            app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {}
 
     try:
         os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
@@ -72,7 +68,7 @@ def create_app(config_override=None):
         jti = jwt_payload.get("jti")
         if not jti:
             return True
-        return db.session.query(TokenBlocklist.id).filter_by(jti=jti).first() is not None
+        return TokenBlocklist.query.filter_by(jti=jti).first() is not None
 
     @jwt.revoked_token_loader
     def revoked_token_response(_jwt_header, _jwt_payload):
@@ -90,20 +86,21 @@ def create_app(config_override=None):
     def expired_token_response(_jwt_header, _jwt_payload):
         return jsonify(error="Session expired. Please log in again."), 401
 
-    def _init_db_schema():
+    def _init_firestore():
         with app.app_context():
             db.create_all()
-            ensure_schema_columns(db)
         app.config["DB_READY"] = True
         app.config["DB_INIT_ERROR"] = None
 
     @app.get("/api/health")
     def health():
-        db_configured = not (os.getenv("VERCEL") and not app.config.get("DATABASE_CONFIGURED"))
+        fb_configured = bool(app.config.get("FIREBASE_CONFIGURED")) or bool(app.config.get("TESTING"))
         return jsonify(
             status="ok",
             service="HṚDAYA AI API",
-            db_configured=db_configured,
+            db_backend="firebase_firestore",
+            project_id=app.config.get("FIREBASE_PROJECT_ID", ""),
+            db_configured=fb_configured,
             db_ready=bool(app.config.get("DB_READY")),
             db_error=app.config.get("DB_INIT_ERROR"),
         )
@@ -112,14 +109,19 @@ def create_app(config_override=None):
     def ensure_database_ready():
         if not request.path.startswith("/api/") or request.path in ("/api/health", "/api/auth/config"):
             return None
-        if os.getenv("VERCEL") and not app.config.get("DATABASE_CONFIGURED") and not app.config.get("TESTING"):
-            return jsonify(error="Database is not configured. Add DATABASE_URL in Vercel Environment Variables and redeploy."), 503
+        if not app.config.get("TESTING") and not app.config.get("FIREBASE_CONFIGURED"):
+            return (
+                jsonify(
+                    error="Firebase Admin credentials are not configured. Set FIREBASE_SERVICE_ACCOUNT_JSON in Vercel Environment Variables and redeploy."
+                ),
+                503,
+            )
         if not app.config.get("DB_READY"):
             try:
-                _init_db_schema()
+                _init_firestore()
             except Exception as exc:
                 app.config["DB_INIT_ERROR"] = str(exc)[:300]
-                return jsonify(error="Database connection failed: " + app.config["DB_INIT_ERROR"]), 503
+                return jsonify(error="Firestore connection failed: " + app.config["DB_INIT_ERROR"]), 503
         return None
 
     frontend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
@@ -166,16 +168,18 @@ def create_app(config_override=None):
         return jsonify(error="Internal server error"), 500
 
     if app.config.get("TESTING"):
-        _init_db_schema()
+        _init_firestore()
     else:
         try:
-            if not (os.getenv("VERCEL") and not app.config.get("DATABASE_CONFIGURED")):
-                _init_db_schema()
+            if app.config.get("FIREBASE_CONFIGURED"):
+                _init_firestore()
             else:
                 app.config["DB_READY"] = False
-                app.config["DB_INIT_ERROR"] = "DATABASE_URL is not set in Vercel Environment Variables."
+                app.config["DB_INIT_ERROR"] = (
+                    "Firebase Admin credentials are not configured."
+                )
         except Exception as exc:
-            app.logger.exception("Database init failed: %s", exc)
+            app.logger.exception("Firestore init failed: %s", exc)
             app.config["DB_READY"] = False
             app.config["DB_INIT_ERROR"] = str(exc)[:300]
 

@@ -1,76 +1,48 @@
 import os
 from datetime import timedelta
+
 from dotenv import load_dotenv
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 
-def _normalize_database_url(raw_url: str) -> str:
-    """Normalize PostgreSQL URLs to use psycopg3, escape extra '@' in password, and require SSL for Supabase."""
-    url = (raw_url or "").strip()
-    if url.startswith("postgres://"):
-        url = "postgresql+psycopg://" + url[len("postgres://") :]
-    elif url.startswith("postgresql://"):
-        url = "postgresql+psycopg://" + url[len("postgresql://") :]
-
-    if "://" in url:
-        scheme, rest = url.split("://", 1)
-        if "/" in rest:
-            authority, tail = rest.split("/", 1)
-            suffix = "/" + tail
-        else:
-            authority, suffix = rest, ""
-        if authority.count("@") > 1:
-            userinfo, hostport = authority.rsplit("@", 1)
-            if ":" in userinfo:
-                user, password = userinfo.split(":", 1)
-                password = password.replace("@", "%40")
-                userinfo = f"{user}:{password}"
-            authority = f"{userinfo}@{hostport}"
-            url = f"{scheme}://{authority}{suffix}"
-
-    if url.startswith("postgresql+psycopg://") and "supabase.com" in url and "sslmode=" not in url:
-        separator = "&" if "?" in url else "?"
-        url = f"{url}{separator}sslmode=require"
-    return url
+def _has_firebase_credentials() -> bool:
+    if (os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON") or "").strip():
+        return True
+    if (
+        (os.getenv("FIREBASE_PROJECT_ID") or "").strip()
+        and (os.getenv("FIREBASE_CLIENT_EMAIL") or "").strip()
+        and (os.getenv("FIREBASE_PRIVATE_KEY") or "").strip()
+    ):
+        return True
+    cred_path = (
+        os.getenv("FIREBASE_CREDENTIALS_PATH")
+        or os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
+        or ""
+    ).strip()
+    if cred_path:
+        abs_path = cred_path if os.path.isabs(cred_path) else os.path.join(BASE_DIR, cred_path)
+        if os.path.isfile(abs_path):
+            return True
+    return os.path.isfile(os.path.join(BASE_DIR, "firebase-service-account.json"))
 
 
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-change-me")
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "dev-jwt-change-me")
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=12)
-    DATABASE_CONFIGURED = bool((os.getenv("DATABASE_URL") or "").strip())
-    SQLALCHEMY_DATABASE_URI = _normalize_database_url(
-        os.getenv("DATABASE_URL")
-        or (
-            "sqlite:////tmp/hrdaya_unconfigured.db"
-            if os.getenv("VERCEL")
-            else "mysql+pymysql://root:password@localhost:3306/ai_student_buddy?charset=utf8mb4"
-        )
-    )
-    SQLALCHEMY_TRACK_MODIFICATIONS = False
-    SQLALCHEMY_ENGINE_OPTIONS = (
-        {}
-        if SQLALCHEMY_DATABASE_URI.startswith("sqlite")
-        else {
-            "pool_pre_ping": True,
-            "pool_recycle": 300,
-            "pool_size": 1 if os.getenv("VERCEL") else 3,
-            "max_overflow": 2 if os.getenv("VERCEL") else 5,
-            "pool_timeout": 10,
-            **(
-                {
-                    "connect_args": {
-                        "connect_timeout": 10,
-                        "prepare_threshold": None,
-                    }
-                }
-                if SQLALCHEMY_DATABASE_URI.startswith("postgresql")
-                else {}
-            ),
-        }
-    )
+
+    FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "hdrya-b4895").strip()
+    FIREBASE_STORAGE_BUCKET = os.getenv(
+        "FIREBASE_STORAGE_BUCKET", "hdrya-b4895.firebasestorage.app"
+    ).strip()
+    FIREBASE_CREDENTIALS_PATH = os.getenv("FIREBASE_CREDENTIALS_PATH", "").strip()
+    FIREBASE_SERVICE_ACCOUNT_JSON = os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON", "").strip()
+    FIREBASE_CLIENT_EMAIL = os.getenv("FIREBASE_CLIENT_EMAIL", "").strip()
+    FIREBASE_PRIVATE_KEY = os.getenv("FIREBASE_PRIVATE_KEY", "").strip()
+    FIREBASE_CONFIGURED = _has_firebase_credentials()
+
     GOOGLE_CLIENT_ID = (
         os.getenv("GOOGLE_CLIENT_ID")
         or "386706976805-prr9tcms4uiblv6ta6pj858i8ei7d2dd.apps.googleusercontent.com"

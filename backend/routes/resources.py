@@ -1,3 +1,5 @@
+import io
+
 from flask import Blueprint, current_app, jsonify, request, send_file
 from flask_jwt_extended import jwt_required
 
@@ -6,8 +8,8 @@ from extensions import db
 from models import Resource, Subject
 from services.file_service import (
     delete_uploaded_file,
-    extract_text_from_file,
-    resolve_upload_path,
+    extract_text_from_bytes,
+    read_uploaded_bytes,
     save_uploaded_file,
 )
 from services.helpers import current_user, fail, owned, pdf_response, subject_map_for
@@ -192,12 +194,12 @@ def serve_resource_file(item_id):
         return fail("Record not found.", 404)
     if not r.stored_path:
         return fail("No uploaded file attached to this resource.", 404)
-    abs_path = resolve_upload_path(current_app.config["UPLOAD_FOLDER"], r.stored_path)
-    if not abs_path:
-        return fail("Uploaded file not found on disk.", 404)
+    raw_bytes = read_uploaded_bytes(current_app.config["UPLOAD_FOLDER"], r.stored_path)
+    if raw_bytes is None:
+        return fail("Uploaded file not found in storage.", 404)
     as_attachment = request.args.get("download") == "1"
     return send_file(
-        abs_path,
+        io.BytesIO(raw_bytes),
         mimetype=r.mime_type or "application/octet-stream",
         as_attachment=as_attachment,
         download_name=r.file_name or f"resource_{r.id}",
@@ -216,10 +218,10 @@ def summarize_resource(item_id):
 
     extracted = ""
     if r.stored_path:
-        abs_path = resolve_upload_path(current_app.config["UPLOAD_FOLDER"], r.stored_path)
-        if abs_path:
+        raw_bytes = read_uploaded_bytes(current_app.config["UPLOAD_FOLDER"], r.stored_path)
+        if raw_bytes is not None:
             try:
-                extracted = extract_text_from_file(abs_path, r.file_name or "")
+                extracted = extract_text_from_bytes(raw_bytes, r.file_name or "")
             except Exception:
                 extracted = ""
 

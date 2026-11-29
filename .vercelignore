@@ -1,6 +1,9 @@
 .env
 **/.env
 *.local.env
+*service-account*.json
+*firebase-adminsdk*.json
+backend/firebase-service-account.json
 backend/venv/
 backend/.venv/
 backend/tests/

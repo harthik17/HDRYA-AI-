@@ -37,7 +37,7 @@ def list_focus_sessions():
     subj_map = subject_map_for(u.id)
     task_map = {t.id: t.title for t in Task.query.filter_by(user_id=u.id).all()}
 
-    today_str = date.today().isoformat()
+    today_str = datetime.utcnow().date().isoformat()
     focus_rows = [r for r in rows if (r.session_type or "focus") == "focus"]
     total_minutes = sum(int(r.minutes or 0) for r in focus_rows)
     today_minutes = sum(
@@ -134,7 +134,7 @@ def focus_suggestions():
         return fail("User not found.", 401)
     prof = get_or_create_profile(u.id)
     rows = FocusSession.query.filter_by(user_id=u.id, session_type="focus").order_by(FocusSession.id.desc()).limit(10).all()
-    today_str = date.today().isoformat()
+    today_str = datetime.utcnow().date().isoformat()
     today_mins = sum(
         int(r.minutes or 0)
         for r in rows

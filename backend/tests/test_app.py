@@ -3,7 +3,6 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 import requests
-from sqlalchemy import inspect
 
 from extensions import db
 from models import User
@@ -26,30 +25,10 @@ def _auth_header(token):
 def test_health_and_tables_created(app, client):
     r = client.get("/api/health")
     assert r.status_code == 200
-    assert r.get_json()["status"] == "ok"
-
-    with app.app_context():
-        tables = set(inspect(db.engine).get_table_names())
-        expected = {
-            "user",
-            "user_profile",
-            "user_session",
-            "password_reset_code",
-            "token_blocklist",
-            "subject",
-            "task",
-            "study_timetable",
-            "note",
-            "chat_session",
-            "chat_message",
-            "goal",
-            "resource",
-            "focus_session",
-            "career_plan",
-            "quiz_question",
-            "quiz_attempt",
-        }
-        assert expected.issubset(tables)
+    body = r.get_json()
+    assert body["status"] == "ok"
+    assert body["db_backend"] == "firebase_firestore"
+    assert body["db_ready"] is True
 
 
 def test_auth_password_hashing_and_jwt_protection(app, client):
@@ -326,16 +305,26 @@ def test_ai_endpoints_with_mocked_openai_provider(app, client):
         assert "Flask" in r.get_json()["feedback"]
 
 
-@pytest.mark.skipif(
-    not os.getenv("TEST_MYSQL_URL"),
-    reason="External MySQL server not configured/running (set TEST_MYSQL_URL to run)",
-)
-def test_external_mysql_connection():
-    from sqlalchemy import create_engine, text
+def test_firebase_auth_token_exchange(client):
+    claims = {
+        "uid": "firebase-uid-123",
+        "email": "fbstudent@example.com",
+        "name": "Firebase Student",
+        "picture": "https://example.com/fb.png",
+        "firebase": {"sign_in_provider": "google.com"},
+    }
+    with patch("routes.auth.verify_firebase_id_token", return_value=claims):
+        r = client.post("/api/auth/firebase", json={"id_token": "fake-firebase-id-token"})
+        assert r.status_code == 200, r.get_json()
+        body = r.get_json()
+        assert body["access_token"]
+        assert body["user"]["email"] == "fbstudent@example.com"
+        assert body["user"]["auth_provider"] == "google"
+        tok = body["access_token"]
 
-    engine = create_engine(os.environ["TEST_MYSQL_URL"])
-    with engine.connect() as conn:
-        assert conn.execute(text("SELECT 1")).scalar() == 1
+    me = client.get("/api/auth/me", headers=_auth_header(tok))
+    assert me.status_code == 200
+    assert me.get_json()["name"] == "Firebase Student"
 
 
 @pytest.mark.skipif(

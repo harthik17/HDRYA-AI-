@@ -9,6 +9,7 @@ function clearSessionAndRedirect() {
   sessionStorage.removeItem("sb_user");
   localStorage.removeItem("sb_token");
   localStorage.removeItem("sb_user");
+  window.firebaseSignOutSafe?.();
   if (window.Hrdaya3D) window.Hrdaya3D.navigateWithZoom("index.html");
   else window.location.href = "index.html";
 }
