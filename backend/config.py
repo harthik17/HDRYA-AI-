@@ -56,8 +56,16 @@ class Config:
         else {
             "pool_pre_ping": True,
             "pool_recycle": 300,
+            "pool_size": 1 if os.getenv("VERCEL") else 3,
+            "max_overflow": 2 if os.getenv("VERCEL") else 5,
+            "pool_timeout": 10,
             **(
-                {"connect_args": {"connect_timeout": 10}}
+                {
+                    "connect_args": {
+                        "connect_timeout": 10,
+                        "prepare_threshold": None,
+                    }
+                }
                 if SQLALCHEMY_DATABASE_URI.startswith("postgresql")
                 else {}
             ),

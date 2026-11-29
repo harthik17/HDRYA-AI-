@@ -16,7 +16,8 @@ if "[YOUR-DATABASE-PASSWORD]" in raw_url:
     )
 
 database_url = _normalize_database_url(raw_url)
-engine = create_engine(database_url)
+connect_args = {"prepare_threshold": None} if database_url.startswith("postgresql") else {}
+engine = create_engine(database_url, connect_args=connect_args)
 
 try:
     with engine.connect() as connection:
