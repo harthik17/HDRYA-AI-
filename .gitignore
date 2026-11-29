@@ -1,0 +1,25 @@
+# Secrets & local environment
+.env
+**/.env
+*.local.env
+
+# Python / Virtualenv / Cache
+.venv/
+**/.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+**/.pytest_cache/
+
+# Local SQLite DB, uploaded student files & local archives
+*.db
+*.sqlite
+*.sqlite3
+instance/
+**/instance/
+uploads/
+**/uploads/
+AI_Student_Buddy_Final.zip
