@@ -5,8 +5,14 @@ def ensure_schema_columns(db):
     """Add any newly introduced columns on existing tables without dropping user data."""
     inspector = inspect(db.engine)
     existing_tables = set(inspector.get_table_names())
-    is_mysql = db.engine.dialect.name == "mysql"
+    dialect = db.engine.dialect.name
+    is_mysql = dialect == "mysql"
+    is_postgres = dialect == "postgresql"
+    preparer = db.engine.dialect.identifier_preparer
+
     long_text = "LONGTEXT" if is_mysql else "TEXT"
+    datetime_type = "TIMESTAMP" if is_postgres else "DATETIME"
+    bool_default_false = "BOOLEAN DEFAULT FALSE" if is_postgres else "BOOLEAN DEFAULT 0"
 
     migrations = {
         "user": {
@@ -30,18 +36,18 @@ def ensure_schema_columns(db):
             "scheduled_date": "DATE",
             "start_time": "VARCHAR(10)",
             "end_time": "VARCHAR(10)",
-            "reminder_at": "DATETIME",
+            "reminder_at": datetime_type,
             "notes": "TEXT",
         },
         "note": {
             "subject_id": "INTEGER",
-            "is_pinned": "BOOLEAN DEFAULT 0",
+            "is_pinned": bool_default_false,
             "ai_summary": long_text,
             "ai_explanation": long_text,
             "key_points": long_text,
             "revision_points": long_text,
             "flashcards_json": long_text,
-            "created_at": "DATETIME",
+            "created_at": datetime_type,
         },
         "focus_session": {
             "subject_id": "INTEGER",
@@ -56,7 +62,7 @@ def ensure_schema_columns(db):
             "mime_type": "VARCHAR(120)",
             "file_size": "INTEGER DEFAULT 0",
             "ai_summary": long_text,
-            "created_at": "DATETIME",
+            "created_at": datetime_type,
         },
     }
 
@@ -65,9 +71,11 @@ def ensure_schema_columns(db):
             if table not in existing_tables:
                 continue
             current_cols = {c["name"] for c in inspector.get_columns(table)}
+            quoted_table = preparer.quote(table)
             for col_name, col_def in columns.items():
                 if col_name not in current_cols:
-                    conn.execute(text(f"ALTER TABLE `{table}` ADD COLUMN `{col_name}` {col_def}"))
+                    quoted_col = preparer.quote(col_name)
+                    conn.execute(text(f"ALTER TABLE {quoted_table} ADD COLUMN {quoted_col} {col_def}"))
         if is_mysql and "user" in existing_tables:
             # Allow NULL password_hash for Google-only accounts on upgraded MySQL DBs
             cols = {c["name"]: c for c in inspector.get_columns("user")}
